@@ -20,15 +20,15 @@ import os
 import tempfile
 import unittest
 
-import database
-from database import (
+import backend.database as database
+from backend.database import (
     init_db,
     create_payment_attempt,
     record_recovery_diagnosis,
     get_recovery_diagnoses_by_attempt_id,
     get_latest_recovery_diagnosis,
 )
-from recovery import (
+from backend.features.recoverai import (
     POLICY_VERSION,
     RecoveryAction,
     FailureCategory,

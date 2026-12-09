@@ -21,9 +21,9 @@ import os
 import tempfile
 import unittest
 
-import database
-from database import init_db, get_db, create_payment_attempt, get_payment_attempt_by_id
-from recovery import (
+import backend.database as database
+from backend.database import init_db, get_db, create_payment_attempt, get_payment_attempt_by_id
+from backend.features.recoverai import (
     POLICY_VERSION,
     RecoveryAction,
     FailureCategory,

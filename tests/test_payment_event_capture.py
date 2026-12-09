@@ -19,10 +19,10 @@ import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
 
-import database
+import backend.database as database
 from app import create_app
-from config import RAZORPAY_KEY_SECRET
-from database import (
+from backend.config import RAZORPAY_KEY_SECRET
+from backend.database import (
     PaymentAttemptStatus,
     RecoveryStatus,
     init_db,
@@ -98,8 +98,8 @@ class TestPaymentEventCapture(unittest.TestCase):
         msg = f"{order_id}|{payment_id}"
         return hmac.new(secret.encode(), msg.encode(), hashlib.sha256).hexdigest()
 
-    @patch('routes.payments.RAZORPAY_KEY_SECRET', 'test_secret')
-    @patch('routes.payments._get_razorpay_client')
+    @patch('backend.features.payments.routes.RAZORPAY_KEY_SECRET', 'test_secret')
+    @patch('backend.features.payments.routes._get_razorpay_client')
     def test_successful_order_creation_creates_payment_attempt(self, mock_client_func):
         """Test that /create_order creates a payment_attempts record with CREATED and PENDING."""
         mock_client = MagicMock()
@@ -202,7 +202,7 @@ class TestPaymentEventCapture(unittest.TestCase):
         self.assertEqual(attempt['recovery_status'], RecoveryStatus.PENDING)
         self.assertEqual(attempt['failure_source'], 'customer')
 
-    @patch('routes.payments.RAZORPAY_KEY_SECRET', 'test_secret_for_success')
+    @patch('backend.features.payments.routes.RAZORPAY_KEY_SECRET', 'test_secret_for_success')
     def test_payment_success_marks_attempt_paid(self):
         """Test that /payment_success marks attempt as PAID, sets RECOVERED, and records resolved_at."""
         self._login(self.client, self.user_id)
@@ -277,7 +277,7 @@ class TestPaymentEventCapture(unittest.TestCase):
         self.assertEqual(attempts[0]['status'], PaymentAttemptStatus.FAILED)
         self.assertEqual(attempts[0]['failure_code'], 'GATEWAY_TIMEOUT')
 
-    @patch('routes.payments.RAZORPAY_KEY_SECRET', 'test_secret_for_dup_success')
+    @patch('backend.features.payments.routes.RAZORPAY_KEY_SECRET', 'test_secret_for_dup_success')
     def test_duplicate_success_callback_is_idempotent(self):
         """Test that duplicate payment_success callbacks are handled cleanly without error."""
         self._login(self.client, self.user_id)
@@ -314,7 +314,7 @@ class TestPaymentEventCapture(unittest.TestCase):
         self.assertEqual(attempt['status'], PaymentAttemptStatus.PAID)
         self.assertEqual(attempt['resolved_at'], resolved_at_first)
 
-    @patch('routes.payments.RAZORPAY_KEY_SECRET', 'test_secret_fail_to_success')
+    @patch('backend.features.payments.routes.RAZORPAY_KEY_SECRET', 'test_secret_fail_to_success')
     def test_failure_followed_by_success_resolves_correctly(self):
         """Test valid state transition FAILED -> PAID when late payment succeeds."""
         self._login(self.client, self.user_id)

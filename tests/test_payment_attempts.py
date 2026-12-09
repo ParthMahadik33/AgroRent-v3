@@ -14,8 +14,8 @@ import tempfile
 import unittest
 import sqlite3
 
-import database
-from database import (
+import backend.database as database
+from backend.database import (
     PaymentAttemptStatus,
     RecoveryStatus,
     PAYMENT_STATUS_CREATED,

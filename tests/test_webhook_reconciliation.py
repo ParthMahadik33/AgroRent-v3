@@ -22,9 +22,9 @@ import tempfile
 import unittest
 from unittest.mock import patch, MagicMock
 
-import database
+import backend.database as database
 from app import create_app
-from database import (
+from backend.database import (
     PaymentAttemptStatus,
     RecoveryStatus,
     init_db,
@@ -106,7 +106,7 @@ class TestWebhookReconciliation(unittest.TestCase):
         }
         return self.client.post('/api/recovery/webhook', data=raw_body, headers=headers)
 
-    @patch('routes.payments.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
+    @patch('backend.features.payments.routes.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
     def test_valid_webhook_signature_accepted(self):
         """Test that a valid HMAC signature is verified and accepted."""
         order_id = 'order_valid_sig_001'
@@ -139,7 +139,7 @@ class TestWebhookReconciliation(unittest.TestCase):
         self.assertTrue(data['success'])
         self.assertEqual(data['event_type'], 'payment.authorized')
 
-    @patch('routes.payments.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
+    @patch('backend.features.payments.routes.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
     def test_invalid_signature_rejected(self):
         """Test that missing or invalid signatures are rejected with HTTP 400."""
         payload = {'id': 'evt_bad_sig_1', 'event': 'payment.failed'}
@@ -156,7 +156,7 @@ class TestWebhookReconciliation(unittest.TestCase):
         self.assertEqual(res_missing.status_code, 400)
         self.assertIn('Missing', res_missing.get_json()['error'])
 
-    @patch('routes.payments.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
+    @patch('backend.features.payments.routes.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
     def test_payment_failed_updates_attempt(self):
         """Test that payment.failed webhook sets FAILED and captures error details."""
         order_id = 'order_wh_fail_001'
@@ -197,7 +197,7 @@ class TestWebhookReconciliation(unittest.TestCase):
         self.assertEqual(attempt['failure_source'], 'gateway')
         self.assertEqual(attempt['recovery_status'], RecoveryStatus.PENDING)
 
-    @patch('routes.payments.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
+    @patch('backend.features.payments.routes.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
     def test_payment_authorized_updates_attempt(self):
         """Test that payment.authorized webhook sets status=AUTHORIZED."""
         order_id = 'order_wh_auth_001'
@@ -232,7 +232,7 @@ class TestWebhookReconciliation(unittest.TestCase):
         self.assertEqual(attempt['razorpay_payment_id'], 'pay_wh_auth_301')
         self.assertEqual(attempt['recovery_status'], RecoveryStatus.PENDING)
 
-    @patch('routes.payments.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
+    @patch('backend.features.payments.routes.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
     def test_payment_captured_resolves_to_paid(self):
         """Test that payment.captured resolves attempt to PAID, RECOVERED and activates rental."""
         order_id = 'order_wh_capture_001'
@@ -276,7 +276,7 @@ class TestWebhookReconciliation(unittest.TestCase):
         self.assertEqual(rental['status'], 'Active')
         self.assertEqual(rental['payment_id'], payment_id)
 
-    @patch('routes.payments.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
+    @patch('backend.features.payments.routes.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
     def test_order_paid_resolves_to_paid(self):
         """Test that order.paid webhook resolves attempt to PAID, RECOVERED and activates rental."""
         order_id = 'order_wh_orderpaid_001'
@@ -316,7 +316,7 @@ class TestWebhookReconciliation(unittest.TestCase):
         self.assertEqual(attempt['status'], PaymentAttemptStatus.PAID)
         self.assertEqual(attempt['recovery_status'], RecoveryStatus.RECOVERED)
 
-    @patch('routes.payments.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
+    @patch('backend.features.payments.routes.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
     def test_duplicate_webhook_is_idempotent(self):
         """Test that identical event_id delivered twice is ignored without error."""
         order_id = 'order_wh_dup_001'
@@ -360,7 +360,7 @@ class TestWebhookReconciliation(unittest.TestCase):
         conn.close()
         self.assertEqual(count, 1)
 
-    @patch('routes.payments.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
+    @patch('backend.features.payments.routes.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
     def test_failed_to_captured_resolves_correctly(self):
         """Test state transition: FAILED + payment.captured -> PAID / RECOVERED."""
         order_id = 'order_fail_to_cap_001'
@@ -396,7 +396,7 @@ class TestWebhookReconciliation(unittest.TestCase):
         self.assertEqual(attempt['recovery_status'], RecoveryStatus.RECOVERED)
         self.assertEqual(attempt['razorpay_payment_id'], payment_id)
 
-    @patch('routes.payments.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
+    @patch('backend.features.payments.routes.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
     def test_abandoned_to_captured_resolves_correctly(self):
         """Test state transition: ABANDONED + payment.captured -> PAID / RECOVERED."""
         order_id = 'order_aban_to_cap_001'
@@ -431,7 +431,7 @@ class TestWebhookReconciliation(unittest.TestCase):
         self.assertEqual(attempt['status'], PaymentAttemptStatus.PAID)
         self.assertEqual(attempt['recovery_status'], RecoveryStatus.RECOVERED)
 
-    @patch('routes.payments.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
+    @patch('backend.features.payments.routes.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
     def test_paid_cannot_be_downgraded_by_payment_failed(self):
         """Test state rule: PAID + payment.failed preserves PAID / RECOVERED."""
         order_id = 'order_stay_paid_001'
@@ -465,7 +465,7 @@ class TestWebhookReconciliation(unittest.TestCase):
         self.assertEqual(attempt['status'], PaymentAttemptStatus.PAID)
         self.assertEqual(attempt['recovery_status'], RecoveryStatus.RECOVERED)
 
-    @patch('routes.payments.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
+    @patch('backend.features.payments.routes.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
     def test_successful_webhook_does_not_duplicate_rental_notification(self):
         """Test that if rental is already Active, webhook does not trigger duplicate notifications."""
         order_id = 'order_no_dup_notif_001'
@@ -499,12 +499,12 @@ class TestWebhookReconciliation(unittest.TestCase):
             }
         }
 
-        with patch('bot.notifications.notify_owner_new_booking') as mock_notify:
+        with patch('backend.features.whatsapp.notifications.notify_owner_new_booking') as mock_notify:
             res = self._send_webhook(payload)
             self.assertEqual(res.status_code, 200)
             mock_notify.assert_not_called()
 
-    @patch('routes.payments.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
+    @patch('backend.features.payments.routes.RAZORPAY_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
     def test_unknown_order_handled_safely(self):
         """Test that an unknown order ID is acknowledged with HTTP 200 and logged as UNMATCHED."""
         payload = {

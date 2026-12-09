@@ -11,7 +11,7 @@ import time
 import random
 import hashlib
 from typing import Dict, Any, List, Optional
-from recovery.schemas import (
+from backend.features.recoverai.schemas import (
     RecoveryAction,
     FailureCategory,
     RiskLevel,
@@ -20,8 +20,8 @@ from recovery.schemas import (
     RecoveryDecision,
     AIDiagnosisResult,
 )
-from recovery.policy import evaluate_recovery
-from recovery.ai_diagnosis import diagnose_payment_attempt, ContextualStubLLMProvider, StubLLMProvider
+from backend.features.recoverai.policy import evaluate_recovery
+from backend.features.recoverai.ai_diagnosis import diagnose_payment_attempt, ContextualStubLLMProvider, StubLLMProvider
 
 # =====================================================================
 # SAFETY PENALTY EVALUATION ASSUMPTIONS

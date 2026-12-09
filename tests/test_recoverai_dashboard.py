@@ -18,9 +18,9 @@ import os
 import tempfile
 import unittest
 
-import database
+import backend.database as database
 from app import create_app
-from database import (
+from backend.database import (
     init_db,
     get_db,
     create_payment_attempt,
@@ -30,7 +30,7 @@ from database import (
     record_recovery_audit_event,
     record_recovery_escalation,
 )
-from recovery.schemas import RecoveryAction, RiskLevel, FailureCategory
+from backend.features.recoverai.schemas import RecoveryAction, RiskLevel, FailureCategory
 
 
 class TestRecoverAIDashboard(unittest.TestCase):
@@ -390,7 +390,7 @@ class TestRecoverAIDashboard(unittest.TestCase):
         self.assertTrue(res_upd.get_json()['success'])
 
         # Verify payment attempt status was NOT modified by escalation resolution
-        from database import get_payment_attempt_by_id
+        from backend.database import get_payment_attempt_by_id
         att = dict(get_payment_attempt_by_id(att_id))
         self.assertEqual(att['status'], PaymentAttemptStatus.FAILED)
         self.assertEqual(att['recovery_status'], RecoveryStatus.ESCALATED)

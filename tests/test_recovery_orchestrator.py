@@ -25,8 +25,8 @@ import os
 import tempfile
 import unittest
 
-import database
-from database import (
+import backend.database as database
+from backend.database import (
     init_db,
     get_db,
     create_payment_attempt,
@@ -37,7 +37,7 @@ from database import (
     get_recovery_nudges_by_attempt_id,
     get_recovery_escalation_by_attempt_id,
 )
-from recovery import (
+from backend.features.recoverai import (
     POLICY_VERSION,
     RecoveryAction,
     FailureCategory,
@@ -645,7 +645,7 @@ class TestRecoveryOrchestrator(unittest.TestCase):
         self.assertIsNone(att_after_action["resolved_at"])
 
         # Step 3: Now simulate the authoritative Razorpay webhook arriving later
-        from database import update_payment_attempt_status, record_recovery_outcome
+        from backend.database import update_payment_attempt_status, record_recovery_outcome
         update_payment_attempt_status(
             attempt_id=att_id,
             status=PaymentAttemptStatus.PAID,

@@ -18,7 +18,7 @@ import csv
 import json
 import unittest
 from app import app
-from database import init_db
+from backend.database import init_db
 from evaluation.generate_dataset import (
     generate_dataset,
     evaluate_ground_truth_label,
@@ -212,7 +212,7 @@ class TestRecoverAIEvaluationLab(unittest.TestCase):
 
     def test_contextual_stub_diagnoses_different_failure_types(self):
         """P0-1: Test that ContextualStubLLMProvider returns contextually appropriate diagnoses."""
-        from recovery.ai_diagnosis import ContextualStubLLMProvider, build_user_prompt
+        from backend.features.recoverai.ai_diagnosis import ContextualStubLLMProvider, build_user_prompt
         stub = ContextualStubLLMProvider()
 
         # 1. Timeout -> TRANSIENT, RETRY, high confidence

@@ -20,9 +20,9 @@ import tempfile
 import unittest
 from unittest.mock import patch, MagicMock
 
-import database
+import backend.database as database
 from app import create_app
-from database import (
+from backend.database import (
     init_db,
     get_db,
     create_payment_attempt,
@@ -33,15 +33,15 @@ from database import (
     get_payment_attempt_by_id,
     record_recovery_diagnosis,
 )
-from recovery.ai_diagnosis import (
+from backend.features.recoverai.ai_diagnosis import (
     get_llm_provider,
     GeminiLLMProvider,
     ContextualStubLLMProvider,
     StubLLMProvider,
 )
-from recovery.orchestrator import process_recovery_attempt
-from recovery.actions import execute_nudge
-from bot.notifications import send_whatsapp
+from backend.features.recoverai.orchestrator import process_recovery_attempt
+from backend.features.recoverai.actions import execute_nudge
+from backend.features.whatsapp.notifications import send_whatsapp
 
 
 class TestRecoverAIDemoReadiness(unittest.TestCase):
@@ -154,8 +154,8 @@ class TestRecoverAIDemoReadiness(unittest.TestCase):
         secret = "test_dedicated_whsec_12345"
         sig = hmac.new(secret.encode('utf-8'), payload.encode('utf-8'), hashlib.sha256).hexdigest()
 
-        with patch('routes.payments.RAZORPAY_WEBHOOK_SECRET', secret), \
-             patch('routes.payments.RAZORPAY_KEY_SECRET', 'fallback_key_secret'):
+        with patch('backend.features.payments.routes.RAZORPAY_WEBHOOK_SECRET', secret), \
+             patch('backend.features.payments.routes.RAZORPAY_KEY_SECRET', 'fallback_key_secret'):
             res = self.client.post(
                 '/api/recovery/webhook',
                 data=payload,
@@ -186,8 +186,8 @@ class TestRecoverAIDemoReadiness(unittest.TestCase):
         key_secret = "test_fallback_key_secret_67890"
         sig = hmac.new(key_secret.encode('utf-8'), payload.encode('utf-8'), hashlib.sha256).hexdigest()
 
-        with patch('routes.payments.RAZORPAY_WEBHOOK_SECRET', None), \
-             patch('routes.payments.RAZORPAY_KEY_SECRET', key_secret):
+        with patch('backend.features.payments.routes.RAZORPAY_WEBHOOK_SECRET', None), \
+             patch('backend.features.payments.routes.RAZORPAY_KEY_SECRET', key_secret):
             res = self.client.post(
                 '/api/recovery/webhook',
                 data=payload,
@@ -200,7 +200,7 @@ class TestRecoverAIDemoReadiness(unittest.TestCase):
     def test_webhook_rejects_missing_or_forged_signature(self):
         """Webhooks with missing or invalid signature are strictly rejected with HTTP 400."""
         payload = json.dumps({'event': 'payment.captured'})
-        with patch('routes.payments.RAZORPAY_WEBHOOK_SECRET', 'secret123'):
+        with patch('backend.features.payments.routes.RAZORPAY_WEBHOOK_SECRET', 'secret123'):
             # Missing signature header
             res1 = self.client.post('/api/recovery/webhook', data=payload, headers={'Content-Type': 'application/json'})
             self.assertEqual(res1.status_code, 400)
@@ -344,7 +344,7 @@ class TestRecoverAIDemoReadiness(unittest.TestCase):
 
     def test_send_whatsapp_graceful_on_exception(self):
         """send_whatsapp() catches API/network errors and returns False gracefully without crashing."""
-        with patch('bot.notifications._get_twilio_client') as mock_get_client:
+        with patch('backend.features.whatsapp.notifications._get_twilio_client') as mock_get_client:
             mock_client = MagicMock()
             mock_client.messages.create.side_effect = Exception("Twilio Quota Exceeded (HTTP 429)")
             mock_get_client.return_value = mock_client
@@ -353,7 +353,7 @@ class TestRecoverAIDemoReadiness(unittest.TestCase):
 
     def test_execute_nudge_does_not_crash_when_twilio_fails(self):
         """execute_nudge() records delivery failure without raising an unhandled exception."""
-        from recovery.schemas import RecoveryContext, RecoveryDecision, RiskLevel, FailureCategory, RecoveryAction
+        from backend.features.recoverai.schemas import RecoveryContext, RecoveryDecision, RiskLevel, FailureCategory, RecoveryAction
         attempt_id = create_payment_attempt(
             rental_id=1,
             amount=5000.0,
@@ -401,7 +401,7 @@ class TestRecoverAIDemoReadiness(unittest.TestCase):
             failure_reason='Bank timeout'
         )
 
-        with patch('recovery.orchestrator.get_llm_provider', return_value=ContextualStubLLMProvider()):
+        with patch('backend.features.recoverai.orchestrator.get_llm_provider', return_value=ContextualStubLLMProvider()):
             # First run processes attempt
             res1 = process_recovery_attempt(attempt_id)
             self.assertFalse(res1.is_idempotent_skip)
