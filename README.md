@@ -298,15 +298,24 @@ cp .env.example .env
 
 **5. Initialize and seed the database**
 ```bash
-python seed.py
+python -m backend.seed
 ```
 
 **6. Run the application**
 ```bash
+# Development
 python app.py
+
+# Production (WSGI)
+gunicorn app:app
 ```
 
-**7. Open in browser**
+**7. Run the test suite**
+```bash
+python -m pytest tests/
+```
+
+**8. Open in browser**
 ```
 http://localhost:5000
 ```
@@ -358,56 +367,41 @@ BASE_URL=https://agrorent-v3.onrender.com
 ## 📁 Project Structure
 
 ```
-AgroRent-V2/
-├── app.py                          # App factory — registers blueprints
-├── config.py                       # Configuration & env variables
-├── database.py                     # DB connection, init_db(), schema
-├── seed.py                         # Demo data seeder (auto-skips if data exists)
+AgroRent-v3/
+├── app.py                          # Root WSGI entrypoint exposing `app` and `create_app`
 ├── requirements.txt                # Python dependencies
+├── runtime.txt                     # Python runtime version for Render
 ├── .env                            # Secret keys (never commit)
-├── .env.example                    # Safe template for .env
-├── .gitignore                      # Ignores .env, __pycache__, etc.
+├── .env.example                    # Safe template for .env (variable names only)
+├── .gitignore                      # Ignores .env, __pycache__, DB, contracts, uploads
 │
-├── routes/                         # Flask Blueprints
-│   ├── __init__.py
-│   ├── auth.py                     # Login, signup, logout
-│   ├── listings.py                 # Create, browse, search equipment
-│   ├── rentals.py                  # Booking creation, rental management
-│   ├── dashboard.py                # Farmer + owner dashboards
-│   ├── mechanics.py                # Mechanic directory routes
-│   ├── notifications.py            # Notification routes
-│   ├── payments.py                 # Razorpay order creation + verification
-│   └── whatsapp.py                 # WhatsApp webhook endpoint
+├── backend/
+│   ├── app.py                      # App factory, template/static wiring, blueprint registration
+│   ├── config.py                   # Configuration, env variables, explicit path constants
+│   ├── database.py                 # SQLite connection, init_db(), schema, RecoverAI persistence
+│   ├── seed.py                     # Demo data seeder (`python -m backend.seed`)
+│   ├── utils/                      # Auth decorator & i18n translation helpers
+│   ├── i18n/                       # Translations (en.json, hi.json, mr.json)
+│   └── features/
+│       ├── auth/                   # routes.py — signin, signup, signout, language switch
+│       ├── listings/               # routes.py — equipment CRUD, availability, heatmap API
+│       ├── rentals/                # routes.py — bookings, approvals, PDF contracts, AI routes
+│       ├── payments/               # routes.py — Razorpay orders, verification, refunds, webhooks
+│       ├── dashboard/              # routes.py — farmer/owner dashboards, renting, heatmap views
+│       ├── mechanics/              # routes.py — mechanic directory, registration, requests
+│       ├── notifications/          # routes.py — in-app notification endpoints
+│       ├── whatsapp/               # routes.py, handler.py, nlu.py, notifications.py, session.py
+│       ├── ai/                     # chatbot.py, condition_check.py
+│       └── recoverai/              # routes.py + RecoverAI policy, diagnosis, orchestrator, audit
 │
-├── bot/                            # WhatsApp Bot
-│   ├── __init__.py
-│   ├── handler.py                  # Main message router (static + Gemini)
-│   ├── nlu.py                      # Gemini intent extraction + translation
-│   └── notifications.py            # Twilio message sender (text + images)
+├── frontend/
+│   ├── templates/                  # Jinja2 HTML templates
+│   ├── static/                     # css/, js/, uploads/
+│   └── assets/                     # Static media served at /assets/<filename>
 │
-├── ai/                             # AI Features
-│   ├── __init__.py
-│   ├── condition_check.py          # Gemini image analysis → condition score
-│   └── chatbot.py                  # AI chatbot logic
-│
-├── i18n/                           # Translations
-│   ├── en.json                     # English
-│   ├── hi.json                     # Hindi
-│   └── mr.json                     # Marathi
-│
-├── static/
-│   ├── css/                        # Stylesheets
-│   ├── js/                         # JavaScript (renting.js, dashboard.js)
-│   └── uploads/                    # Equipment photos (uploaded by owners)
-│
-└── templates/                      # Jinja2 HTML templates
-    ├── base.html                   # Base layout
-    ├── index.html                  # Landing page
-    ├── renting.html                # Equipment browse + booking
-    ├── rentdashboard.html          # Farmer dashboard
-    ├── owner_dashboard.html        # Owner dashboard
-    ├── create_listing.html         # Add/edit equipment listing
-    └── ...
+├── evaluation/                     # RecoverAI offline evaluation benchmark & artifacts
+├── tests/                          # Pytest / unittest suites (`python -m pytest tests/`)
+└── docs/                           # Local testing & engineering notes
 ```
 
 ---
@@ -530,7 +524,7 @@ git push origin main
 - New → Web Service → Connect GitHub repo
 - Runtime: Python 3
 - Build Command: `pip install -r requirements.txt`
-- Start Command: `python app.py`
+- Start Command: `gunicorn app:app` (or `python app.py`)
 
 **3. Add Environment Variables on Render**
 Add all variables from `.env` in Render dashboard → Environment
