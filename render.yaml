@@ -2,17 +2,22 @@ services:
   - type: web
     name: agrorent-v3
     runtime: python
+    plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn app:app --workers 2 --threads 4 --bind 0.0.0.0:$PORT
-    disk:
-      name: agrorent-data
-      mountPath: /var/data
-      sizeGB: 1
+    healthCheckPath: /health
+    # Persistent disk requires a paid Render Starter plan.
+    # Uncomment `disk:` and `DATA_DIR` below when upgrading off the Free tier
+    # so SQLite (agrorent.db), contracts/, and uploads/ persist across redeploys.
+    # disk:
+    #   name: agrorent-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
     envVars:
       - key: FLASK_DEBUG
         value: "0"
-      - key: DATA_DIR
-        value: /var/data
+      # - key: DATA_DIR
+      #   value: /var/data
       - key: FLASK_SECRET_KEY
         generateValue: true
       - key: BASE_URL

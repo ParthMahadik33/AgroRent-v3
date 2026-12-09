@@ -1,6 +1,6 @@
 import os
 import setuptools
-from flask import Flask
+from flask import Flask, jsonify
 from flask_babel import Babel
 from flask_cors import CORS
 
@@ -67,6 +67,11 @@ def create_app():
 
     register_blueprints(app)
     _register_legacy_endpoint_aliases(app)
+
+    @app.route('/health', methods=['GET'])
+    def health():
+        """Lightweight health check for Render and external keep-alive monitors."""
+        return jsonify({'status': 'ok'}), 200
 
     with app.app_context():
         init_db()

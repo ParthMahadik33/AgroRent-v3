@@ -29,6 +29,11 @@ class TestAppSmoke(unittest.TestCase):
         self.assertIsNotNone(app)
         self.assertTrue(expected_blueprints.issubset(set(self.app.blueprints.keys())))
 
+    def test_health_endpoint(self):
+        res = self.client.get("/health")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.get_json(), {"status": "ok"})
+
     def test_home_page_renders(self):
         res = self.client.get("/")
         self.assertEqual(res.status_code, 200)
