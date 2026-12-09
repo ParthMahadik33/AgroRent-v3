@@ -117,7 +117,24 @@ The chatbot should respond with URLs that become clickable links.
 ### Test Markdown Links
 The chatbot can also use markdown format. If the AI responds with `[link text](url)`, it should also become clickable.
 
+## Step 5: Testing Razorpay Webhooks (Live Payment Reconciliation)
+
+> **CRITICAL REQUIREMENT**: Real Razorpay servers cannot deliver webhooks to `http://localhost:5000` or `http://127.0.0.1:5000`. Localhost alone is NOT sufficient for live webhook reconciliation. You must use a public HTTPS tunnel.
+
+1. Expose your local port 5000:
+   ```bash
+   ngrok http 5000
+   ```
+2. Copy the forwarding HTTPS URL (e.g., `https://xxxx-xx-xx.ngrok-free.app`).
+3. In the [Razorpay Dashboard](https://dashboard.razorpay.com/#/app/webhooks) (Test Mode):
+   - Navigate to **Settings** → **Webhooks** → **Add New Webhook**
+   - Webhook URL: `https://xxxx-xx-xx.ngrok-free.app/api/recovery/webhook`
+   - Secret: Enter your webhook secret, and add it to your `.env` as `RAZORPAY_WEBHOOK_SECRET` (if omitted, RecoverAI intentionally falls back to `RAZORPAY_KEY_SECRET`).
+   - Active Events: `payment.failed`, `payment.captured`, `payment_link.paid`.
+4. Cryptographic HMAC-SHA256 signature verification (`X-Razorpay-Signature`) is strictly required and enforced; invalid signatures will be rejected with HTTP 400.
+
 ## Stopping the Server
 
 Press `Ctrl + C` in the terminal to stop the Flask server.
+
 

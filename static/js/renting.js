@@ -28,6 +28,24 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
+            // RecoverAI lifecycle tracking flags
+            let paymentSuccessRecorded = false;
+            let failureReported = false;
+            let dismissalReported = false;
+
+            const reportPaymentEvent = async function (payload) {
+                try {
+                    await fetch('/api/recovery/payment-event', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'same-origin',
+                        body: JSON.stringify(payload),
+                    });
+                } catch (reportErr) {
+                    console.warn('RecoverAI payment event report error:', reportErr);
+                }
+            };
+
             const options = {
                 key: orderData.key,
                 amount: orderData.amount,
@@ -36,7 +54,21 @@ document.addEventListener('DOMContentLoaded', function () {
                 description: `Rental: ${equipmentTitle}`,
                 image: '/static/images/logo.png',
                 order_id: orderData.order_id,
+                modal: {
+                    ondismiss: function () {
+                        // Record as ABANDONED only when no payment success and no prior failure occurred
+                        if (!paymentSuccessRecorded && !failureReported && !dismissalReported) {
+                            dismissalReported = true;
+                            reportPaymentEvent({
+                                event_type: 'modal.dismissed',
+                                razorpay_order_id: orderData.order_id,
+                                reason: 'User closed payment modal before completion',
+                            });
+                        }
+                    },
+                },
                 handler: async function (response) {
+                    paymentSuccessRecorded = true;
                     const verifyRes = await fetch('/payment_success', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -56,6 +88,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         window.showSuccessMessage('✅ Payment successful! Your booking is confirmed.');
                         setTimeout(() => { window.location.href = '/rentdashboard'; }, 2000);
                     } else {
+                        paymentSuccessRecorded = false;
                         alert(verifyData.error || 'Payment verification failed. Contact support.');
                     }
                 },
@@ -67,6 +100,24 @@ document.addEventListener('DOMContentLoaded', function () {
             };
 
             const rzp = new Razorpay(options);
+
+            // RecoverAI: Capture payment failures directly from Razorpay client event
+            rzp.on('payment.failed', function (response) {
+                failureReported = true;
+                const err = (response && response.error) || {};
+                const metadata = err.metadata || {};
+                reportPaymentEvent({
+                    event_type: 'payment.failed',
+                    razorpay_order_id: orderData.order_id,
+                    razorpay_payment_id: metadata.payment_id || response.razorpay_payment_id || null,
+                    error_code: err.code || 'PAYMENT_FAILED',
+                    error_description: err.description || 'Payment failed or declined at gateway',
+                    error_source: err.source || 'gateway',
+                    error_step: err.step || '',
+                    error_reason: err.reason || '',
+                });
+            });
+
             rzp.open();
         } catch (err) {
             console.error('Payment init error:', err);

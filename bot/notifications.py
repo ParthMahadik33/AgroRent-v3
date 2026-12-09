@@ -15,7 +15,7 @@ def _get_twilio_client():
 
 
 def send_whatsapp(to_phone, message):
-    """Send WhatsApp message via Twilio"""
+    """Send WhatsApp message via Twilio with graceful failure handling."""
     try:
         phone = str(to_phone).strip()
         if not phone.startswith('+'):
@@ -31,8 +31,10 @@ def send_whatsapp(to_phone, message):
             body=message,
         )
         print(f'✅ WhatsApp sent to {phone}')
+        return True
     except Exception as e:
         print(f'❌ WhatsApp send error: {e}')
+        return False
 
 
 def notify_owner_new_booking(rental):

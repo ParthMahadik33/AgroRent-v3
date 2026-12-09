@@ -55,6 +55,10 @@
                             <i class="fas fa-list"></i>
                             <span>Listing Dashboard</span>
                         </a>
+                        <a href="{{ url_for('recoverai') }}" class="dropdown-item">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>RecoverAI Command Center</span>
+                        </a>
                         <div class="dropdown-divider"></div>
                         <a href="{{ url_for('signout') }}" class="dropdown-item logout">
                             <i class="fas fa-sign-out-alt"></i>
@@ -79,9 +83,14 @@
                 <h1><i class="fas fa-list"></i> My Listings</h1>
                 <p>Manage your equipment listings</p>
             </div>
-            <a href="{{ url_for('listing') }}" class="btn-add-listing">
-                <i class="fas fa-plus"></i> Add New Listing
-            </a>
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <a href="{{ url_for('recoverai') }}" class="btn-recoverai" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; background: linear-gradient(135deg, #1e293b, #0f172a); color: #38bdf8; border: 1px solid #334155; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: 14px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <i class="fas fa-shield-alt" style="color: #38bdf8;"></i> RecoverAI Center
+                </a>
+                <a href="{{ url_for('listing') }}" class="btn-add-listing">
+                    <i class="fas fa-plus"></i> Add New Listing
+                </a>
+            </div>
         </div>
 
         <!-- Loading State -->

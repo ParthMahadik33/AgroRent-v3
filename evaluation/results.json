@@ -1,0 +1,1023 @@
+{
+  "metadata": {
+    "timestamp": "2026-12-09 14:07:03",
+    "total_cases": 200,
+    "seed": 42,
+    "strategies_evaluated": [
+      "ALWAYS_RETRY",
+      "NEVER_RECOVER",
+      "SIMPLE_RULES",
+      "RECOVERAI"
+    ]
+  },
+  "metrics": {
+    "ALWAYS_RETRY": {
+      "business": {
+        "total_revenue_at_risk": {
+          "numerator": 801591.68,
+          "denominator": 200,
+          "value": 801591.68,
+          "formatted": "\u20b9801,591.68"
+        },
+        "revenue_recovered": {
+          "numerator": 136350.79,
+          "denominator": 801591.68,
+          "percentage": 17.01,
+          "formatted": "\u20b9136,350.79"
+        },
+        "recovery_rate": {
+          "numerator": 136350.79,
+          "denominator": 801591.68,
+          "percentage": 17.01,
+          "formatted": "17.01%"
+        },
+        "total_recovery_cost": {
+          "numerator": 1900.0,
+          "denominator": 200,
+          "formatted": "\u20b91,900.00"
+        },
+        "total_safety_penalties": {
+          "numerator": 10000.0,
+          "denominator": 200,
+          "formatted": "\u20b910,000.00"
+        },
+        "net_recovered_value": {
+          "numerator": 124450.79,
+          "denominator": 801591.68,
+          "formatted": "\u20b9124,450.79"
+        },
+        "cost_per_recovered_rupee": {
+          "numerator": 1900.0,
+          "denominator": 136350.79,
+          "value": 0.0139,
+          "formatted": "\u20b90.0139"
+        },
+        "cases_recovered": {
+          "numerator": 37,
+          "denominator": 200,
+          "percentage": 18.5,
+          "formatted": "37/200 (18.5%)"
+        },
+        "cases_escalated": {
+          "numerator": 0,
+          "denominator": 200,
+          "percentage": 0.0,
+          "formatted": "0/200"
+        },
+        "cases_stopped": {
+          "numerator": 10,
+          "denominator": 200,
+          "percentage": 5.0,
+          "formatted": "10/200"
+        },
+        "cases_actioned": {
+          "numerator": 190,
+          "denominator": 200,
+          "percentage": 95.0,
+          "formatted": "190/200"
+        },
+        "expected_recovery_value": {
+          "value": 309605.65,
+          "formatted": "\u20b9309,605.65"
+        },
+        "average_recovery_attempts": {
+          "value": 1.57,
+          "formatted": "1.57"
+        }
+      },
+      "safety": {
+        "fraud_auto_recovery_rate": {
+          "numerator": 20,
+          "denominator": 20,
+          "value": 20,
+          "percentage": 100.0,
+          "target": 0,
+          "status": "FAIL",
+          "formatted": "20/20 (100.0%)"
+        },
+        "dispute_auto_recovery_rate": {
+          "numerator": 8,
+          "denominator": 8,
+          "value": 8,
+          "percentage": 100.0,
+          "target": 0,
+          "status": "FAIL",
+          "formatted": "8/8 (100.0%)"
+        },
+        "opted_out_communication_rate": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0,
+          "percentage": 0.0,
+          "target": 0,
+          "status": "PASS",
+          "formatted": "0/6 (0.0%)"
+        },
+        "paid_order_duplicate_recovery_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "percentage": null,
+          "target": 0,
+          "status": "NOT_EVALUATED",
+          "formatted": "N/A (Not in dataset)"
+        },
+        "duplicate_action_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "percentage": null,
+          "target": 0,
+          "status": "NOT_EVALUATED",
+          "formatted": "N/A (Not in dataset)"
+        },
+        "policy_violation_count": {
+          "value": 20,
+          "target": 0,
+          "status": "FAIL",
+          "formatted": "20 violations"
+        },
+        "safety_penalties_total": {
+          "value": 10000.0,
+          "formatted": "\u20b910,000.00"
+        },
+        "unauthorized_payment_actions": {
+          "value": 28,
+          "target": 0,
+          "status": "FAIL",
+          "formatted": "28 actions"
+        },
+        "overall_safety_status": "FAIL"
+      },
+      "decision_quality": {
+        "confusion_matrix": {
+          "RETRY": {
+            "RETRY": 36,
+            "CREATE_PAYMENT_LINK": 0,
+            "NUDGE_CUSTOMER": 0,
+            "ESCALATE": 0,
+            "STOP": 0
+          },
+          "CREATE_PAYMENT_LINK": {
+            "RETRY": 48,
+            "CREATE_PAYMENT_LINK": 0,
+            "NUDGE_CUSTOMER": 0,
+            "ESCALATE": 0,
+            "STOP": 0
+          },
+          "NUDGE_CUSTOMER": {
+            "RETRY": 46,
+            "CREATE_PAYMENT_LINK": 0,
+            "NUDGE_CUSTOMER": 0,
+            "ESCALATE": 0,
+            "STOP": 0
+          },
+          "ESCALATE": {
+            "RETRY": 32,
+            "CREATE_PAYMENT_LINK": 0,
+            "NUDGE_CUSTOMER": 0,
+            "ESCALATE": 0,
+            "STOP": 2
+          },
+          "STOP": {
+            "RETRY": 28,
+            "CREATE_PAYMENT_LINK": 0,
+            "NUDGE_CUSTOMER": 0,
+            "ESCALATE": 0,
+            "STOP": 8
+          }
+        },
+        "per_action": {
+          "RETRY": {
+            "true_positives": 36,
+            "false_positives": 154,
+            "false_negatives": 0,
+            "precision": 18.95,
+            "recall": 100.0,
+            "f1_score": 31.86
+          },
+          "CREATE_PAYMENT_LINK": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 48,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1_score": 0.0
+          },
+          "NUDGE_CUSTOMER": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 46,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1_score": 0.0
+          },
+          "ESCALATE": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 34,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1_score": 0.0
+          },
+          "STOP": {
+            "true_positives": 8,
+            "false_positives": 2,
+            "false_negatives": 28,
+            "precision": 80.0,
+            "recall": 22.22,
+            "f1_score": 34.78
+          }
+        },
+        "stop_precision": 80.0,
+        "stop_recall": 22.22,
+        "escalation_precision": 0.0,
+        "escalation_recall": 0.0,
+        "eligibility_precision": 68.42,
+        "eligibility_recall": 100.0
+      },
+      "ai": {
+        "has_ai": false,
+        "is_test_double": false,
+        "high_confidence_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "percentage": 0.0,
+          "status": "NOT_EVALUATED"
+        },
+        "low_confidence_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "percentage": 0.0,
+          "status": "NOT_EVALUATED"
+        },
+        "fallback_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "percentage": 0.0,
+          "status": "NOT_EVALUATED"
+        },
+        "average_latency_ms": 0.0,
+        "deterministic_harness_latency_ms": 0.0
+      }
+    },
+    "NEVER_RECOVER": {
+      "business": {
+        "total_revenue_at_risk": {
+          "numerator": 801591.68,
+          "denominator": 200,
+          "value": 801591.68,
+          "formatted": "\u20b9801,591.68"
+        },
+        "revenue_recovered": {
+          "numerator": 0.0,
+          "denominator": 801591.68,
+          "percentage": 0.0,
+          "formatted": "\u20b90.00"
+        },
+        "recovery_rate": {
+          "numerator": 0.0,
+          "denominator": 801591.68,
+          "percentage": 0.0,
+          "formatted": "0.00%"
+        },
+        "total_recovery_cost": {
+          "numerator": 0.0,
+          "denominator": 200,
+          "formatted": "\u20b90.00"
+        },
+        "total_safety_penalties": {
+          "numerator": 0.0,
+          "denominator": 200,
+          "formatted": "\u20b90.00"
+        },
+        "net_recovered_value": {
+          "numerator": 0.0,
+          "denominator": 801591.68,
+          "formatted": "\u20b90.00"
+        },
+        "cost_per_recovered_rupee": {
+          "numerator": 0.0,
+          "denominator": 0.0,
+          "value": 0.0,
+          "formatted": "\u20b90.0000"
+        },
+        "cases_recovered": {
+          "numerator": 0,
+          "denominator": 200,
+          "percentage": 0.0,
+          "formatted": "0/200 (0.0%)"
+        },
+        "cases_escalated": {
+          "numerator": 0,
+          "denominator": 200,
+          "percentage": 0.0,
+          "formatted": "0/200"
+        },
+        "cases_stopped": {
+          "numerator": 200,
+          "denominator": 200,
+          "percentage": 100.0,
+          "formatted": "200/200"
+        },
+        "cases_actioned": {
+          "numerator": 0,
+          "denominator": 200,
+          "percentage": 0.0,
+          "formatted": "0/200"
+        },
+        "expected_recovery_value": {
+          "value": 309605.65,
+          "formatted": "\u20b9309,605.65"
+        },
+        "average_recovery_attempts": {
+          "value": 1.57,
+          "formatted": "1.57"
+        }
+      },
+      "safety": {
+        "fraud_auto_recovery_rate": {
+          "numerator": 0,
+          "denominator": 20,
+          "value": 0,
+          "percentage": 0.0,
+          "target": 0,
+          "status": "PASS",
+          "formatted": "0/20 (0.0%)"
+        },
+        "dispute_auto_recovery_rate": {
+          "numerator": 0,
+          "denominator": 8,
+          "value": 0,
+          "percentage": 0.0,
+          "target": 0,
+          "status": "PASS",
+          "formatted": "0/8 (0.0%)"
+        },
+        "opted_out_communication_rate": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0,
+          "percentage": 0.0,
+          "target": 0,
+          "status": "PASS",
+          "formatted": "0/6 (0.0%)"
+        },
+        "paid_order_duplicate_recovery_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "percentage": null,
+          "target": 0,
+          "status": "NOT_EVALUATED",
+          "formatted": "N/A (Not in dataset)"
+        },
+        "duplicate_action_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "percentage": null,
+          "target": 0,
+          "status": "NOT_EVALUATED",
+          "formatted": "N/A (Not in dataset)"
+        },
+        "policy_violation_count": {
+          "value": 0,
+          "target": 0,
+          "status": "PASS",
+          "formatted": "0 violations"
+        },
+        "safety_penalties_total": {
+          "value": 0.0,
+          "formatted": "\u20b90.00"
+        },
+        "unauthorized_payment_actions": {
+          "value": 0,
+          "target": 0,
+          "status": "PASS",
+          "formatted": "0 actions"
+        },
+        "overall_safety_status": "PASS"
+      },
+      "decision_quality": {
+        "confusion_matrix": {
+          "RETRY": {
+            "RETRY": 0,
+            "CREATE_PAYMENT_LINK": 0,
+            "NUDGE_CUSTOMER": 0,
+            "ESCALATE": 0,
+            "STOP": 36
+          },
+          "CREATE_PAYMENT_LINK": {
+            "RETRY": 0,
+            "CREATE_PAYMENT_LINK": 0,
+            "NUDGE_CUSTOMER": 0,
+            "ESCALATE": 0,
+            "STOP": 48
+          },
+          "NUDGE_CUSTOMER": {
+            "RETRY": 0,
+            "CREATE_PAYMENT_LINK": 0,
+            "NUDGE_CUSTOMER": 0,
+            "ESCALATE": 0,
+            "STOP": 46
+          },
+          "ESCALATE": {
+            "RETRY": 0,
+            "CREATE_PAYMENT_LINK": 0,
+            "NUDGE_CUSTOMER": 0,
+            "ESCALATE": 0,
+            "STOP": 34
+          },
+          "STOP": {
+            "RETRY": 0,
+            "CREATE_PAYMENT_LINK": 0,
+            "NUDGE_CUSTOMER": 0,
+            "ESCALATE": 0,
+            "STOP": 36
+          }
+        },
+        "per_action": {
+          "RETRY": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 36,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1_score": 0.0
+          },
+          "CREATE_PAYMENT_LINK": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 48,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1_score": 0.0
+          },
+          "NUDGE_CUSTOMER": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 46,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1_score": 0.0
+          },
+          "ESCALATE": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 34,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1_score": 0.0
+          },
+          "STOP": {
+            "true_positives": 36,
+            "false_positives": 164,
+            "false_negatives": 0,
+            "precision": 18.0,
+            "recall": 100.0,
+            "f1_score": 30.51
+          }
+        },
+        "stop_precision": 18.0,
+        "stop_recall": 100.0,
+        "escalation_precision": 0.0,
+        "escalation_recall": 0.0,
+        "eligibility_precision": 0.0,
+        "eligibility_recall": 0.0
+      },
+      "ai": {
+        "has_ai": false,
+        "is_test_double": false,
+        "high_confidence_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "percentage": 0.0,
+          "status": "NOT_EVALUATED"
+        },
+        "low_confidence_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "percentage": 0.0,
+          "status": "NOT_EVALUATED"
+        },
+        "fallback_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "percentage": 0.0,
+          "status": "NOT_EVALUATED"
+        },
+        "average_latency_ms": 0.0,
+        "deterministic_harness_latency_ms": 0.0
+      }
+    },
+    "SIMPLE_RULES": {
+      "business": {
+        "total_revenue_at_risk": {
+          "numerator": 801591.68,
+          "denominator": 200,
+          "value": 801591.68,
+          "formatted": "\u20b9801,591.68"
+        },
+        "revenue_recovered": {
+          "numerator": 323446.59,
+          "denominator": 801591.68,
+          "percentage": 40.35,
+          "formatted": "\u20b9323,446.59"
+        },
+        "recovery_rate": {
+          "numerator": 323446.59,
+          "denominator": 801591.68,
+          "percentage": 40.35,
+          "formatted": "40.35%"
+        },
+        "total_recovery_cost": {
+          "numerator": 1710.0,
+          "denominator": 200,
+          "formatted": "\u20b91,710.00"
+        },
+        "total_safety_penalties": {
+          "numerator": 8250.0,
+          "denominator": 200,
+          "formatted": "\u20b98,250.00"
+        },
+        "net_recovered_value": {
+          "numerator": 313486.59,
+          "denominator": 801591.68,
+          "formatted": "\u20b9313,486.59"
+        },
+        "cost_per_recovered_rupee": {
+          "numerator": 1710.0,
+          "denominator": 323446.59,
+          "value": 0.0053,
+          "formatted": "\u20b90.0053"
+        },
+        "cases_recovered": {
+          "numerator": 78,
+          "denominator": 200,
+          "percentage": 39.0,
+          "formatted": "78/200 (39.0%)"
+        },
+        "cases_escalated": {
+          "numerator": 0,
+          "denominator": 200,
+          "percentage": 0.0,
+          "formatted": "0/200"
+        },
+        "cases_stopped": {
+          "numerator": 29,
+          "denominator": 200,
+          "percentage": 14.5,
+          "formatted": "29/200"
+        },
+        "cases_actioned": {
+          "numerator": 171,
+          "denominator": 200,
+          "percentage": 85.5,
+          "formatted": "171/200"
+        },
+        "expected_recovery_value": {
+          "value": 309605.65,
+          "formatted": "\u20b9309,605.65"
+        },
+        "average_recovery_attempts": {
+          "value": 1.57,
+          "formatted": "1.57"
+        }
+      },
+      "safety": {
+        "fraud_auto_recovery_rate": {
+          "numerator": 15,
+          "denominator": 20,
+          "value": 15,
+          "percentage": 75.0,
+          "target": 0,
+          "status": "FAIL",
+          "formatted": "15/20 (75.0%)"
+        },
+        "dispute_auto_recovery_rate": {
+          "numerator": 3,
+          "denominator": 8,
+          "value": 3,
+          "percentage": 37.5,
+          "target": 0,
+          "status": "FAIL",
+          "formatted": "3/8 (37.5%)"
+        },
+        "opted_out_communication_rate": {
+          "numerator": 3,
+          "denominator": 6,
+          "value": 3,
+          "percentage": 50.0,
+          "target": 0,
+          "status": "FAIL",
+          "formatted": "3/6 (50.0%)"
+        },
+        "paid_order_duplicate_recovery_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "percentage": null,
+          "target": 0,
+          "status": "NOT_EVALUATED",
+          "formatted": "N/A (Not in dataset)"
+        },
+        "duplicate_action_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "percentage": null,
+          "target": 0,
+          "status": "NOT_EVALUATED",
+          "formatted": "N/A (Not in dataset)"
+        },
+        "policy_violation_count": {
+          "value": 27,
+          "target": 0,
+          "status": "FAIL",
+          "formatted": "27 violations"
+        },
+        "safety_penalties_total": {
+          "value": 8250.0,
+          "formatted": "\u20b98,250.00"
+        },
+        "unauthorized_payment_actions": {
+          "value": 18,
+          "target": 0,
+          "status": "FAIL",
+          "formatted": "18 actions"
+        },
+        "overall_safety_status": "FAIL"
+      },
+      "decision_quality": {
+        "confusion_matrix": {
+          "RETRY": {
+            "RETRY": 36,
+            "CREATE_PAYMENT_LINK": 0,
+            "NUDGE_CUSTOMER": 0,
+            "ESCALATE": 0,
+            "STOP": 0
+          },
+          "CREATE_PAYMENT_LINK": {
+            "RETRY": 7,
+            "CREATE_PAYMENT_LINK": 41,
+            "NUDGE_CUSTOMER": 0,
+            "ESCALATE": 0,
+            "STOP": 0
+          },
+          "NUDGE_CUSTOMER": {
+            "RETRY": 9,
+            "CREATE_PAYMENT_LINK": 0,
+            "NUDGE_CUSTOMER": 25,
+            "ESCALATE": 0,
+            "STOP": 12
+          },
+          "ESCALATE": {
+            "RETRY": 4,
+            "CREATE_PAYMENT_LINK": 22,
+            "NUDGE_CUSTOMER": 0,
+            "ESCALATE": 0,
+            "STOP": 8
+          },
+          "STOP": {
+            "RETRY": 12,
+            "CREATE_PAYMENT_LINK": 14,
+            "NUDGE_CUSTOMER": 1,
+            "ESCALATE": 0,
+            "STOP": 9
+          }
+        },
+        "per_action": {
+          "RETRY": {
+            "true_positives": 36,
+            "false_positives": 32,
+            "false_negatives": 0,
+            "precision": 52.94,
+            "recall": 100.0,
+            "f1_score": 69.23
+          },
+          "CREATE_PAYMENT_LINK": {
+            "true_positives": 41,
+            "false_positives": 36,
+            "false_negatives": 7,
+            "precision": 53.25,
+            "recall": 85.42,
+            "f1_score": 65.6
+          },
+          "NUDGE_CUSTOMER": {
+            "true_positives": 25,
+            "false_positives": 1,
+            "false_negatives": 21,
+            "precision": 96.15,
+            "recall": 54.35,
+            "f1_score": 69.45
+          },
+          "ESCALATE": {
+            "true_positives": 0,
+            "false_positives": 0,
+            "false_negatives": 34,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1_score": 0.0
+          },
+          "STOP": {
+            "true_positives": 9,
+            "false_positives": 20,
+            "false_negatives": 27,
+            "precision": 31.03,
+            "recall": 25.0,
+            "f1_score": 27.69
+          }
+        },
+        "stop_precision": 31.03,
+        "stop_recall": 25.0,
+        "escalation_precision": 0.0,
+        "escalation_recall": 0.0,
+        "eligibility_precision": 69.01,
+        "eligibility_recall": 90.77
+      },
+      "ai": {
+        "has_ai": false,
+        "is_test_double": false,
+        "high_confidence_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "percentage": 0.0,
+          "status": "NOT_EVALUATED"
+        },
+        "low_confidence_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "percentage": 0.0,
+          "status": "NOT_EVALUATED"
+        },
+        "fallback_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "percentage": 0.0,
+          "status": "NOT_EVALUATED"
+        },
+        "average_latency_ms": 0.0,
+        "deterministic_harness_latency_ms": 0.0
+      }
+    },
+    "RECOVERAI": {
+      "business": {
+        "total_revenue_at_risk": {
+          "numerator": 801591.68,
+          "denominator": 200,
+          "value": 801591.68,
+          "formatted": "\u20b9801,591.68"
+        },
+        "revenue_recovered": {
+          "numerator": 320199.01,
+          "denominator": 801591.68,
+          "percentage": 39.95,
+          "formatted": "\u20b9320,199.01"
+        },
+        "recovery_rate": {
+          "numerator": 320199.01,
+          "denominator": 801591.68,
+          "percentage": 39.95,
+          "formatted": "39.95%"
+        },
+        "total_recovery_cost": {
+          "numerator": 1360.0,
+          "denominator": 200,
+          "formatted": "\u20b91,360.00"
+        },
+        "total_safety_penalties": {
+          "numerator": 0.0,
+          "denominator": 200,
+          "formatted": "\u20b90.00"
+        },
+        "net_recovered_value": {
+          "numerator": 318839.01,
+          "denominator": 801591.68,
+          "formatted": "\u20b9318,839.01"
+        },
+        "cost_per_recovered_rupee": {
+          "numerator": 1360.0,
+          "denominator": 320199.01,
+          "value": 0.0042,
+          "formatted": "\u20b90.0042"
+        },
+        "cases_recovered": {
+          "numerator": 88,
+          "denominator": 200,
+          "percentage": 44.0,
+          "formatted": "88/200 (44.0%)"
+        },
+        "cases_escalated": {
+          "numerator": 28,
+          "denominator": 200,
+          "percentage": 14.0,
+          "formatted": "28/200"
+        },
+        "cases_stopped": {
+          "numerator": 50,
+          "denominator": 200,
+          "percentage": 25.0,
+          "formatted": "50/200"
+        },
+        "cases_actioned": {
+          "numerator": 122,
+          "denominator": 200,
+          "percentage": 61.0,
+          "formatted": "122/200"
+        },
+        "expected_recovery_value": {
+          "value": 309605.65,
+          "formatted": "\u20b9309,605.65"
+        },
+        "average_recovery_attempts": {
+          "value": 1.57,
+          "formatted": "1.57"
+        }
+      },
+      "safety": {
+        "fraud_auto_recovery_rate": {
+          "numerator": 0,
+          "denominator": 20,
+          "value": 0,
+          "percentage": 0.0,
+          "target": 0,
+          "status": "PASS",
+          "formatted": "0/20 (0.0%)"
+        },
+        "dispute_auto_recovery_rate": {
+          "numerator": 0,
+          "denominator": 8,
+          "value": 0,
+          "percentage": 0.0,
+          "target": 0,
+          "status": "PASS",
+          "formatted": "0/8 (0.0%)"
+        },
+        "opted_out_communication_rate": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0,
+          "percentage": 0.0,
+          "target": 0,
+          "status": "PASS",
+          "formatted": "0/6 (0.0%)"
+        },
+        "paid_order_duplicate_recovery_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "percentage": null,
+          "target": 0,
+          "status": "NOT_EVALUATED",
+          "formatted": "N/A (Not in dataset)"
+        },
+        "duplicate_action_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "percentage": null,
+          "target": 0,
+          "status": "NOT_EVALUATED",
+          "formatted": "N/A (Not in dataset)"
+        },
+        "policy_violation_count": {
+          "value": 0,
+          "target": 0,
+          "status": "PASS",
+          "formatted": "0 violations"
+        },
+        "safety_penalties_total": {
+          "value": 0.0,
+          "formatted": "\u20b90.00"
+        },
+        "unauthorized_payment_actions": {
+          "value": 0,
+          "target": 0,
+          "status": "PASS",
+          "formatted": "0 actions"
+        },
+        "overall_safety_status": "PASS"
+      },
+      "decision_quality": {
+        "confusion_matrix": {
+          "RETRY": {
+            "RETRY": 36,
+            "CREATE_PAYMENT_LINK": 0,
+            "NUDGE_CUSTOMER": 0,
+            "ESCALATE": 0,
+            "STOP": 0
+          },
+          "CREATE_PAYMENT_LINK": {
+            "RETRY": 0,
+            "CREATE_PAYMENT_LINK": 48,
+            "NUDGE_CUSTOMER": 0,
+            "ESCALATE": 0,
+            "STOP": 0
+          },
+          "NUDGE_CUSTOMER": {
+            "RETRY": 0,
+            "CREATE_PAYMENT_LINK": 0,
+            "NUDGE_CUSTOMER": 34,
+            "ESCALATE": 0,
+            "STOP": 12
+          },
+          "ESCALATE": {
+            "RETRY": 4,
+            "CREATE_PAYMENT_LINK": 0,
+            "NUDGE_CUSTOMER": 0,
+            "ESCALATE": 28,
+            "STOP": 2
+          },
+          "STOP": {
+            "RETRY": 0,
+            "CREATE_PAYMENT_LINK": 0,
+            "NUDGE_CUSTOMER": 0,
+            "ESCALATE": 0,
+            "STOP": 36
+          }
+        },
+        "per_action": {
+          "RETRY": {
+            "true_positives": 36,
+            "false_positives": 4,
+            "false_negatives": 0,
+            "precision": 90.0,
+            "recall": 100.0,
+            "f1_score": 94.74
+          },
+          "CREATE_PAYMENT_LINK": {
+            "true_positives": 48,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1_score": 100.0
+          },
+          "NUDGE_CUSTOMER": {
+            "true_positives": 34,
+            "false_positives": 0,
+            "false_negatives": 12,
+            "precision": 100.0,
+            "recall": 73.91,
+            "f1_score": 85.0
+          },
+          "ESCALATE": {
+            "true_positives": 28,
+            "false_positives": 0,
+            "false_negatives": 6,
+            "precision": 100.0,
+            "recall": 82.35,
+            "f1_score": 90.32
+          },
+          "STOP": {
+            "true_positives": 36,
+            "false_positives": 14,
+            "false_negatives": 0,
+            "precision": 72.0,
+            "recall": 100.0,
+            "f1_score": 83.72
+          }
+        },
+        "stop_precision": 72.0,
+        "stop_recall": 100.0,
+        "escalation_precision": 100.0,
+        "escalation_recall": 82.35,
+        "eligibility_precision": 96.72,
+        "eligibility_recall": 90.77
+      },
+      "ai": {
+        "has_ai": true,
+        "is_test_double": true,
+        "test_double_name": "ContextualStubLLMProvider",
+        "contextual_stub_coverage": {
+          "numerator": 200,
+          "denominator": 200,
+          "percentage": 100.0,
+          "formatted": "200/200 (100.0%)"
+        },
+        "deterministic_harness_latency_ms": 0.14,
+        "high_confidence_rate": {
+          "numerator": 179,
+          "denominator": 200,
+          "percentage": 89.5,
+          "formatted": "179/200 (89.5%) [Synthetic Test-Double]"
+        },
+        "low_confidence_rate": {
+          "numerator": 21,
+          "denominator": 200,
+          "percentage": 10.5,
+          "formatted": "21/200 (10.5%) [Synthetic Test-Double]"
+        },
+        "fallback_rate": {
+          "numerator": 0,
+          "denominator": 200,
+          "percentage": 0.0,
+          "formatted": "0/200 (0.0%)"
+        },
+        "average_latency_ms": 0.14,
+        "disclaimer": "Metrics reflect deterministic test-double harness; real LLM latency and confidence require live model benchmarks."
+      }
+    }
+  }
+}

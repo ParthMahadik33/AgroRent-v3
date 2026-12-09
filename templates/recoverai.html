@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecoverAI &bull; Merchant Command Center - AgroRent</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/recoverai.css') }}">
+</head>
+<body class="recoverai-body">
+
+    <!-- Top Navigation Bar -->
+    <header class="recoverai-nav">
+        <div class="nav-brand">
+            <a href="{{ url_for('index') }}" class="brand-badge">
+                <i class="fas fa-shield-alt"></i> RecoverAI
+            </a>
+            <span class="brand-tag">Payment Operations</span>
+            <div class="live-indicator">
+                <div class="pulse-dot"></div>
+                <span>Engine Active</span>
+            </div>
+        </div>
+        <div class="nav-controls">
+            <button id="btn-refresh-data" class="btn-nav-return" title="Refresh Live Metrics">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+            <a href="{{ url_for('listdashboard') }}" class="btn-nav-return">
+                <i class="fas fa-arrow-left"></i> Return to AgroRent
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main class="dashboard-main">
+
+        <!-- Page Header & Operator Actions -->
+        <section class="command-header">
+            <div class="header-titles">
+                <h1>Merchant Command Center</h1>
+                <p>Autonomous Payment Recovery, AI Diagnostic Observability & Policy Oversight</p>
+            </div>
+            <div class="operator-actions">
+                <button id="btn-reset-demo" class="btn-action btn-secondary" title="Safely clear demo-seeded records and return to clean baseline" style="border-color: rgba(244, 63, 94, 0.4); color: #fb7185;">
+                    <i class="fas fa-undo"></i> Reset Demo
+                </button>
+                <button id="btn-seed-demo" class="btn-action btn-secondary" title="Seed 5 realistic failed payment scenarios">
+                    <i class="fas fa-database"></i> Seed Demo Dataset
+                </button>
+                <button id="btn-run-engine" class="btn-action btn-primary" title="Process all pending payment failures through the Recovery Orchestrator">
+                    <i class="fas fa-play"></i> Run Recovery Engine
+                </button>
+            </div>
+        </section>
+
+        <!-- 1. HERO METRICS -->
+        <section class="hero-metrics-grid">
+            <div class="metric-card highlight-risk">
+                <div class="metric-label">
+                    <span>Revenue At Risk</span>
+                    <i class="fas fa-exclamation-triangle" style="color: #f43f5e;"></i>
+                </div>
+                <div class="metric-value" id="metric-revenue-at-risk">₹0</div>
+                <div class="metric-subtext">Unrecovered failed & abandoned checkout value</div>
+            </div>
+
+            <div class="metric-card highlight-recovered">
+                <div class="metric-label">
+                    <span>Revenue Recovered</span>
+                    <i class="fas fa-check-circle" style="color: #10b981;"></i>
+                </div>
+                <div class="metric-value" id="metric-revenue-recovered">₹0</div>
+                <div class="metric-subtext" id="metric-revenue-simulated">+ ₹0 simulated</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">
+                    <span>Recovery Rate</span>
+                    <i class="fas fa-percentage" style="color: #38bdf8;"></i>
+                </div>
+                <div class="metric-value" id="metric-recovery-rate">0%</div>
+                <div class="metric-subtext">Actual Razorpay verified recoveries</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">
+                    <span>Active In Recovery</span>
+                    <i class="fas fa-sync" style="color: #06b6d4;"></i>
+                </div>
+                <div class="metric-value" id="metric-cases-active">0</div>
+                <div class="metric-subtext">Link issued, retrying or nudged</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">
+                    <span>Escalated (Review)</span>
+                    <i class="fas fa-user-shield" style="color: #f43f5e;"></i>
+                </div>
+                <div class="metric-value" id="metric-cases-escalated">0</div>
+                <div class="metric-subtext">Fraud or high-risk cases halted</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">
+                    <span>Stopped Cases</span>
+                    <i class="fas fa-ban" style="color: #64748b;"></i>
+                </div>
+                <div class="metric-value" id="metric-cases-stopped">0</div>
+                <div class="metric-subtext">Uneconomic or permanent declines</div>
+            </div>
+        </section>
+
+        <!-- 2. RECOVERY FUNNEL -->
+        <section class="funnel-container">
+            <div class="section-title-bar">
+                <div class="section-title">
+                    <i class="fas fa-filter"></i> Recovery Funnel
+                </div>
+                <div class="section-subtitle">
+                    Click any stage to filter the Case Explorer below
+                </div>
+            </div>
+
+            <div class="funnel-strip">
+                <div class="funnel-stage-card" data-stage="detected">
+                    <span class="funnel-step-num">Step 1</span>
+                    <span class="funnel-step-name">Detected</span>
+                    <span class="funnel-step-count" id="funnel-count-detected">0</span>
+                    <i class="fas fa-chevron-right funnel-arrow"></i>
+                </div>
+
+                <div class="funnel-stage-card" data-stage="diagnosed">
+                    <span class="funnel-step-num">Step 2</span>
+                    <span class="funnel-step-name">Diagnosed</span>
+                    <span class="funnel-step-count" id="funnel-count-diagnosed">0</span>
+                    <i class="fas fa-chevron-right funnel-arrow"></i>
+                </div>
+
+                <div class="funnel-stage-card" data-stage="policy_evaluated">
+                    <span class="funnel-step-num">Step 3</span>
+                    <span class="funnel-step-name">Policy Evaluated</span>
+                    <span class="funnel-step-count" id="funnel-count-evaluated">0</span>
+                    <i class="fas fa-chevron-right funnel-arrow"></i>
+                </div>
+
+                <div class="funnel-stage-card" data-stage="actioned">
+                    <span class="funnel-step-num">Step 4</span>
+                    <span class="funnel-step-name">Actioned</span>
+                    <span class="funnel-step-count" id="funnel-count-actioned">0</span>
+                    <i class="fas fa-chevron-right funnel-arrow"></i>
+                </div>
+
+                <div class="funnel-stage-card" data-stage="recovered">
+                    <span class="funnel-step-num">Step 5</span>
+                    <span class="funnel-step-name">Recovered</span>
+                    <span class="funnel-step-count" id="funnel-count-recovered" style="color: var(--status-recovered);">0</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. SPLIT DECK: LIVE STREAM & FAILURE BREAKDOWN -->
+        <section class="split-deck-grid">
+            <!-- Left: Live Activity Event Stream -->
+            <div class="live-stream-panel">
+                <div class="section-title-bar">
+                    <div class="section-title">
+                        <i class="fas fa-terminal"></i> Live Recovery Engine Stream
+                    </div>
+                    <span class="brand-tag">Real-Time Event Audit</span>
+                </div>
+                <div class="stream-logs" id="activity-stream">
+                    <!-- Event logs injected by JS -->
+                </div>
+            </div>
+
+            <!-- Right: Breakdown by Failure Category -->
+            <div class="breakdown-panel">
+                <div class="section-title-bar">
+                    <div class="section-title">
+                        <i class="fas fa-chart-pie"></i> Failure Categories
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="category-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Count</th>
+                                <th>At Risk</th>
+                                <th>Recovered</th>
+                            </tr>
+                        </thead>
+                        <tbody id="category-breakdown-body">
+                            <!-- Injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. MERCHANT ESCALATIONS QUEUE -->
+        <section class="escalations-panel" id="escalations-container">
+            <div class="section-title-bar">
+                <div class="section-title" style="color: #fb7185;">
+                    <i class="fas fa-shield-virus"></i> High-Risk & Fraud Escalation Queue
+                    <span class="escalation-badge" id="escalation-count-badge">0</span>
+                </div>
+                <span style="font-size: 11px; color: var(--text-muted);">
+                    Manual merchant review items. Zero customer outreach executed.
+                </span>
+            </div>
+            <div class="table-responsive">
+                <table class="cases-table">
+                    <thead>
+                        <tr>
+                            <th>Attempt</th>
+                            <th>Amount</th>
+                            <th>Risk</th>
+                            <th>Failure & AI Diagnosis</th>
+                            <th>Recommended Step</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="escalations-table-body">
+                        <!-- Injected by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 5. EVALUATION / SYNTHETIC DATA BENCHMARK -->
+        <section class="evaluation-panel">
+            <div class="section-title-bar">
+                <div class="section-title" style="color: #38bdf8;">
+                    <i class="fas fa-flask"></i> Evaluation Lab: Empirical Benchmark
+                    <span class="evaluation-tag">EVALUATION / SYNTHETIC DATA</span>
+                </div>
+                <span style="font-size: 11px; color: var(--text-muted);">
+                    Reproducible 200-case synthetic benchmark testing recovery return against safety constraints. Isolated from live merchant revenue.
+                </span>
+            </div>
+
+            <!-- Evaluation Hero Highlights -->
+            <div class="eval-hero-grid">
+                <div class="eval-metric-card">
+                    <div class="eval-metric-label">RecoverAI Revenue Recovered</div>
+                    <div class="eval-metric-val" id="eval-rec-revenue">₹0</div>
+                    <div class="eval-metric-sub" id="eval-rec-rate">--% Recovery Rate</div>
+                </div>
+                <div class="eval-metric-card">
+                    <div class="eval-metric-label">Net Recovered Value</div>
+                    <div class="eval-metric-val" style="color: #34d399;" id="eval-rec-net">₹0</div>
+                    <div class="eval-metric-sub">After recovery cost</div>
+                </div>
+                <div class="eval-metric-card">
+                    <div class="eval-metric-label">Safety Violations</div>
+                    <div class="eval-metric-val" style="color: #38bdf8;" id="eval-rec-safety">0</div>
+                    <div class="eval-metric-sub" style="color: #10b981;" id="eval-rec-safety-sub"><i class="fas fa-check-circle"></i> 100% Policy Compliant</div>
+                </div>
+                <div class="eval-metric-card">
+                    <div class="eval-metric-label">Eligibility Precision</div>
+                    <div class="eval-metric-val" id="eval-rec-precision">--%</div>
+                    <div class="eval-metric-sub">Targeted recovery actions</div>
+                </div>
+            </div>
+
+            <!-- Strategy Comparison Table -->
+            <div class="table-responsive" style="margin-top: 14px;">
+                <table class="cases-table eval-comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Strategy</th>
+                            <th>Revenue Recovered</th>
+                            <th>Recovery Rate</th>
+                            <th>Recovery Cost</th>
+                            <th>Net Recovered Value</th>
+                            <th>Fraud Auto-Recovery</th>
+                            <th>Dispute Auto-Recovery</th>
+                            <th>Opt-Out Violation</th>
+                            <th>Safety Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="eval-comparison-table-body">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 6. CASE EXPLORER -->
+        <section class="case-explorer-panel">
+            <div class="section-title-bar">
+                <div class="section-title">
+                    <i class="fas fa-search"></i> Payment Recovery Case Explorer
+                    <span style="font-size: 13px; font-weight: normal; color: var(--text-muted);" id="case-count-label">(0)</span>
+                </div>
+            </div>
+
+            <!-- Toolbar & Filter Controls -->
+            <div class="explorer-toolbar">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="case-search-input" placeholder="Search by Attempt #, Order ID, Rental #, Customer, Reason...">
+                </div>
+
+                <div class="filter-group">
+                    <select id="filter-status" class="select-filter">
+                        <option value="">Status: All</option>
+                        <option value="FAILED">FAILED</option>
+                        <option value="ABANDONED">ABANDONED</option>
+                        <option value="PAID">PAID</option>
+                    </select>
+
+                    <select id="filter-recovery-status" class="select-filter">
+                        <option value="">Recovery: All</option>
+                        <option value="PENDING">PENDING</option>
+                        <option value="ACTIONED">ACTIONED</option>
+                        <option value="RECOVERED">RECOVERED</option>
+                        <option value="ESCALATED">ESCALATED</option>
+                        <option value="STOPPED">STOPPED</option>
+                    </select>
+
+                    <select id="filter-action" class="select-filter">
+                        <option value="">Action: All</option>
+                        <option value="RETRY">RETRY</option>
+                        <option value="CREATE_PAYMENT_LINK">CREATE_PAYMENT_LINK</option>
+                        <option value="NUDGE_CUSTOMER">NUDGE_CUSTOMER</option>
+                        <option value="ESCALATE">ESCALATE</option>
+                        <option value="STOP">STOP</option>
+                    </select>
+
+                    <select id="filter-category" class="select-filter">
+                        <option value="">Category: All</option>
+                        <option value="TRANSIENT">TRANSIENT</option>
+                        <option value="CUSTOMER_ACTIONABLE">CUSTOMER_ACTIONABLE</option>
+                        <option value="RISK">RISK</option>
+                        <option value="NON_RECOVERABLE">NON_RECOVERABLE</option>
+                        <option value="UNKNOWN">UNKNOWN</option>
+                    </select>
+
+                    <select id="filter-risk" class="select-filter">
+                        <option value="">Risk: All</option>
+                        <option value="LOW">LOW</option>
+                        <option value="MEDIUM">MEDIUM</option>
+                        <option value="HIGH">HIGH</option>
+                        <option value="CRITICAL">CRITICAL</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Case Explorer Table -->
+            <div class="table-responsive">
+                <table class="cases-table">
+                    <thead>
+                        <tr>
+                            <th>Attempt</th>
+                            <th>Rental & Equipment</th>
+                            <th>Amount</th>
+                            <th>Failure Code & Reason</th>
+                            <th>Risk</th>
+                            <th>AI Diagnosis</th>
+                            <th>Policy Action</th>
+                            <th>Recovery Status</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cases-table-body">
+                        <!-- Injected by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination-controls">
+                <span id="page-info">Showing 0 cases</span>
+                <div style="display: flex; gap: 8px;">
+                    <button id="btn-prev-page" class="page-btn" disabled>&larr; Previous</button>
+                    <button id="btn-next-page" class="page-btn" disabled>Next &rarr;</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 6. SLIDE-OVER DRAWER: "WHY DID IT DO THAT?" INSPECTOR -->
+    <div class="inspector-overlay" id="inspector-overlay"></div>
+    <aside class="inspector-drawer" id="inspector-drawer">
+        <div class="inspector-header">
+            <div class="inspector-title">
+                <h2 id="inspector-attempt-id">Attempt #--</h2>
+                <span class="badge-pill" id="inspector-status-badge">PENDING</span>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <button id="inspector-btn-simulate" class="btn-action btn-warning" style="display: none; padding: 6px 12px; font-size: 12px;">
+                    <i class="fas fa-magic"></i> Simulate Customer Payment
+                </button>
+                <button class="inspector-close" id="inspector-close">&times;</button>
+            </div>
+        </div>
+
+        <div class="inspector-content" id="inspector-content">
+            <!-- Injected by JS -->
+        </div>
+    </aside>
+
+    <script src="{{ url_for('static', filename='js/recoverai.js') }}"></script>
+</body>
+</html>

@@ -31,6 +31,7 @@ def _register_legacy_endpoint_aliases(app):
         'update_mechanic_availability': 'mechanics.update_mechanic_availability',
         'update_mechanic_request_status': 'mechanics.update_mechanic_request_status',
         'listing': 'listings.listing', 'create_listing': 'listings.create_listing', 'assets': 'listings.assets',
+        'recoverai': 'recoverai.dashboard_view',
     }
     for old, new in aliases.items():
         _alias_endpoint(app, old, new)

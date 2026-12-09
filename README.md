@@ -328,9 +328,13 @@ GEMINI_API_KEY=AIzaSy...
 TWILIO_ACCOUNT_SID=ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 TWILIO_AUTH_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
-# Razorpay Payments
+# Razorpay Payments & Recovery Webhooks
 RAZORPAY_KEY_ID=rzp_test_xxxxxxxxxxxxxxxxxx
 RAZORPAY_KEY_SECRET=xxxxxxxxxxxxxxxxxxxxxxxxxx
+# Webhook secret from Razorpay Dashboard -> Webhooks.
+# If omitted, RecoverAI intentionally falls back to RAZORPAY_KEY_SECRET.
+# For live webhook delivery, a public HTTPS endpoint (e.g. via ngrok) is required. Localhost alone cannot receive Razorpay webhooks.
+RAZORPAY_WEBHOOK_SECRET=xxxxxxxxxxxxxxxxxxxxxxxxxx
 
 # App URL (for WhatsApp image sending)
 BASE_URL=https://agrorent-v3.onrender.com
@@ -346,7 +350,8 @@ BASE_URL=https://agrorent-v3.onrender.com
 | `TWILIO_AUTH_TOKEN` | [console.twilio.com](https://console.twilio.com) → Account Dashboard |
 | `RAZORPAY_KEY_ID` | [dashboard.razorpay.com](https://dashboard.razorpay.com) → Settings → API Keys |
 | `RAZORPAY_KEY_SECRET` | Same as above (shown once on generation) |
-| `BASE_URL` | Your Render deployment URL |
+| `RAZORPAY_WEBHOOK_SECRET` | [dashboard.razorpay.com](https://dashboard.razorpay.com) → Settings → Webhooks |
+| `BASE_URL` | Your Render deployment URL or ngrok tunnel URL |
 
 ---
 
