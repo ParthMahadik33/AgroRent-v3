@@ -1,12 +1,55 @@
 import os
 from datetime import datetime, timedelta
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, send_from_directory, session, url_for
-from backend.config import ASSETS_DIR, STATIC_DIR, UPLOADS_DIR
+from backend.config import (
+    ALLOWED_IMAGE_EXTENSIONS,
+    ASSETS_DIR,
+    STATIC_DIR,
+    UPLOADS_DIR,
+    resolve_upload_path,
+)
 from backend.database import get_db
 from backend.utils.auth import login_required
 from backend.utils.translations import translate_text
 
 bp = Blueprint('listings', __name__)
+
+
+def _sniff_image_format(header: bytes):
+    """Inspect magic bytes to confirm uploaded file is a genuine image."""
+    if header.startswith(b'\xff\xd8\xff'):
+        return 'jpeg'
+    if header.startswith(b'\x89PNG\r\n\x1a\n'):
+        return 'png'
+    if header.startswith((b'GIF87a', b'GIF89a')):
+        return 'gif'
+    if len(header) >= 12 and header[:4] == b'RIFF' and header[8:12] == b'WEBP':
+        return 'webp'
+    return None
+
+
+def _validate_image_upload(file_storage):
+    """
+    Validate extension, MIME type, and file magic bytes for uploaded equipment images.
+    Returns (is_valid: bool, ext: str | None, error: str | None).
+    """
+    filename = (file_storage.filename or '').strip()
+    if '.' not in filename:
+        return False, None, 'Uploaded image must have a valid file extension.'
+    ext = filename.rsplit('.', 1)[1].lower()
+    if ext not in ALLOWED_IMAGE_EXTENSIONS:
+        allowed = ', '.join(sorted(ALLOWED_IMAGE_EXTENSIONS))
+        return False, None, f'Unsupported image extension ".{ext}". Allowed: {allowed}.'
+    mimetype = (file_storage.mimetype or '').lower()
+    if not mimetype.startswith('image/'):
+        return False, None, f'Invalid image MIME type "{mimetype}".'
+    pos = file_storage.stream.tell()
+    header = file_storage.stream.read(16)
+    file_storage.stream.seek(pos)
+    detected = _sniff_image_format(header)
+    if not detected:
+        return False, None, 'Uploaded file content is not a valid JPG, PNG, GIF, or WebP image.'
+    return True, ext, None
 
 @bp.route('/assets/<path:filename>')
 def assets(filename):
@@ -111,16 +154,20 @@ def create_listing():
         if 'main_image' in request.files:
             main_image = request.files['main_image']
             if main_image.filename:
+                ok, ext, err = _validate_image_upload(main_image)
+                if not ok:
+                    conn.close()
+                    return jsonify({'success': False, 'message': err}), 400
                 # Delete old image if editing
                 if is_edit and listing['main_image']:
                     try:
-                        old_path = os.path.join(STATIC_DIR, listing['main_image'])
+                        old_path = resolve_upload_path(listing['main_image'])
                         if os.path.exists(old_path):
                             os.remove(old_path)
                     except:
                         pass
                 
-                filename = f"main_{user_id}_{int(os.urandom(4).hex(), 16)}.{main_image.filename.rsplit('.', 1)[1].lower()}"
+                filename = f"main_{user_id}_{int(os.urandom(4).hex(), 16)}.{ext}"
                 filepath = os.path.join(upload_folder, filename)
                 main_image.save(filepath)
                 main_image_path = f"uploads/{filename}"
@@ -132,22 +179,29 @@ def create_listing():
         if 'additional_images' in request.files:
             files = request.files.getlist('additional_images')
             if files and any(f.filename for f in files):
+                validated_files = []
+                for file in files:
+                    if file.filename:
+                        ok, ext, err = _validate_image_upload(file)
+                        if not ok:
+                            conn.close()
+                            return jsonify({'success': False, 'message': err}), 400
+                        validated_files.append((file, ext))
                 # Delete old additional images if editing
                 if is_edit and listing['additional_images']:
                     try:
                         for img_path in listing['additional_images'].split(','):
-                            old_path = os.path.join(STATIC_DIR, img_path.strip())
+                            old_path = resolve_upload_path(img_path.strip())
                             if os.path.exists(old_path):
                                 os.remove(old_path)
                     except:
                         pass
                 
-                for idx, file in enumerate(files):
-                    if file.filename:
-                        filename = f"add_{user_id}_{int(os.urandom(4).hex(), 16)}_{idx}.{file.filename.rsplit('.', 1)[1].lower()}"
-                        filepath = os.path.join(upload_folder, filename)
-                        file.save(filepath)
-                        additional_images_paths.append(f"uploads/{filename}")
+                for idx, (file, ext) in enumerate(validated_files):
+                    filename = f"add_{user_id}_{int(os.urandom(4).hex(), 16)}_{idx}.{ext}"
+                    filepath = os.path.join(upload_folder, filename)
+                    file.save(filepath)
+                    additional_images_paths.append(f"uploads/{filename}")
             elif is_edit and listing['additional_images']:
                 # Keep existing images if no new ones uploaded
                 additional_images_paths = listing['additional_images'].split(',')
@@ -416,7 +470,7 @@ def delete_listing(listing_id):
         # Delete associated images if they exist
         if listing['main_image']:
             try:
-                image_path = os.path.join(STATIC_DIR, listing['main_image'])
+                image_path = resolve_upload_path(listing['main_image'])
                 if os.path.exists(image_path):
                     os.remove(image_path)
             except:
@@ -425,7 +479,7 @@ def delete_listing(listing_id):
         if listing['additional_images']:
             try:
                 for img_path in listing['additional_images'].split(','):
-                    image_path = os.path.join(STATIC_DIR, img_path.strip())
+                    image_path = resolve_upload_path(img_path.strip())
                     if os.path.exists(image_path):
                         os.remove(image_path)
             except:

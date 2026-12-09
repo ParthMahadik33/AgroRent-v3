@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from datetime import datetime, timezone
 from backend.config import DATABASE_PATH
@@ -63,6 +64,9 @@ RECOVERY_STATUS_EXPIRED = RecoveryStatus.EXPIRED
 
 def get_db():
     """Get database connection"""
+    db_dir = os.path.dirname(os.path.abspath(DATABASE))
+    if db_dir:
+        os.makedirs(db_dir, exist_ok=True)
     conn = sqlite3.connect(DATABASE)
     conn.row_factory = sqlite3.Row
     return conn
@@ -79,6 +83,7 @@ def init_db():
             email TEXT UNIQUE NOT NULL,
             phone TEXT,
             password TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT 'farmer',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
@@ -210,14 +215,26 @@ def init_db():
         )
     ''')
     
-    # Add phone column if it doesn't exist (for existing databases)
+    # Add phone and role columns if they don't exist (for existing databases)
     try:
         cursor = conn.execute("PRAGMA table_info(users)")
         columns = [row[1] for row in cursor.fetchall()]
         if 'phone' not in columns:
             conn.execute('ALTER TABLE users ADD COLUMN phone TEXT')
+        if 'role' not in columns:
+            conn.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'farmer'")
     except sqlite3.OperationalError:
         pass
+
+    # WhatsApp persistent sessions table (SQLite fallback when REDIS_URL is not configured)
+    conn.execute('''
+        CREATE TABLE IF NOT EXISTS whatsapp_sessions (
+            phone TEXT PRIMARY KEY,
+            data TEXT NOT NULL,
+            expires_at TIMESTAMP NOT NULL,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
     
     # Add status column to listings table if it doesn't exist (for existing databases)
     try:

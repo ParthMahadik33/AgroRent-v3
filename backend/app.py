@@ -1,9 +1,17 @@
+import os
 import setuptools
 from flask import Flask
 from flask_babel import Babel
 from flask_cors import CORS
 
-from backend.config import SECRET_KEY, STATIC_DIR, TEMPLATES_DIR
+from backend.config import (
+    CORS_ORIGINS,
+    FLASK_DEBUG,
+    MAX_UPLOAD_CONTENT_LENGTH,
+    SECRET_KEY,
+    STATIC_DIR,
+    TEMPLATES_DIR,
+)
 from backend.database import add_default_listings, init_db
 from backend.features import register_blueprints
 from backend.seed import seed_demo_data
@@ -44,7 +52,15 @@ def create_app():
         static_url_path='/static',
     )
     app.secret_key = SECRET_KEY
-    CORS(app)
+    app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_CONTENT_LENGTH
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["SESSION_COOKIE_SECURE"] = bool(os.environ.get("RENDER"))
+    CORS(
+        app,
+        resources={r"/*": {"origins": CORS_ORIGINS}},
+        supports_credentials=True,
+    )
 
     Babel(app, locale_selector=select_locale)
     app.context_processor(inject_translation_helpers)
@@ -64,6 +80,5 @@ app = create_app()
 
 
 if __name__ == '__main__':
-    import os
     port = int(os.environ.get("PORT", 5000))
-    app.run(debug=True, host='0.0.0.0', port=port)
+    app.run(debug=FLASK_DEBUG, host='0.0.0.0', port=port)

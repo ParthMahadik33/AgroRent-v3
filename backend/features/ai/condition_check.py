@@ -4,7 +4,7 @@ import re
 from flask import jsonify
 from google import genai
 from google.genai import types
-from backend.config import GEMINI_API_KEY, STATIC_DIR
+from backend.config import GEMINI_API_KEY, resolve_upload_path
 from backend.database import get_db
 
 _client = None
@@ -54,7 +54,7 @@ def analyze_machine_condition(listing_id):
             return jsonify({'error': 'No image available for analysis'}), 400
         
         # Read image from file system
-        image_path = os.path.join(STATIC_DIR, listing['main_image'])
+        image_path = resolve_upload_path(listing['main_image'])
         if not os.path.exists(image_path):
             return jsonify({'error': 'Image file not found'}), 404
         

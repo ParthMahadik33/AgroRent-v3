@@ -1,11 +1,10 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
+from backend.config import BASE_URL
 from backend.features.whatsapp.nlu import extract_intent, translate_to_language, get_crop_equipment
+from backend.features.whatsapp.session import session_store
 from backend.database import get_db
 from backend.features.payments.routes import _parse_sqlite_datetime, initiate_refund_for_rental
-
-# Store last search results per user (simple in-memory)
-user_sessions = {}
 
 
 def _phone_tail(raw):
@@ -22,8 +21,8 @@ def handle_whatsapp_message(from_number, body, media_url=None):
         if len(parts) == 2 and parts[1].isdigit():
             return handle_owner_cancel(from_number, int(parts[1]))
 
-    # Get user session
-    session = user_sessions.get(from_number, {})
+    # Get user session from persistent session store (Redis -> SQLite fallback)
+    session = session_store.get(from_number)
 
     # Extract intent using Gemini
     nlu = extract_intent(body)
@@ -35,7 +34,7 @@ def handle_whatsapp_message(from_number, body, media_url=None):
 
     # Save language preference
     session['language'] = language
-    user_sessions[from_number] = session
+    session_store.set(from_number, session)
 
     # Route to correct handler
     if intent == 'help':
@@ -44,7 +43,7 @@ def handle_whatsapp_message(from_number, body, media_url=None):
     elif intent == 'search_equipment' and equipment_type:
         results = search_equipment(equipment_type)
         session['last_results'] = results['data']
-        user_sessions[from_number] = session
+        session_store.set(from_number, session)
         reply = results['message']
 
     elif intent == 'crop_recommendation' and crop:
@@ -54,7 +53,7 @@ def handle_whatsapp_message(from_number, body, media_url=None):
             reply += "\n".join(f"  • {e.title()}" for e in equipment_list)
             reply += f"\n\nShall I search for *{equipment_list[0]}*? Reply *yes* or type equipment name."
             session['suggested_equipment'] = equipment_list[0]
-            user_sessions[from_number] = session
+            session_store.set(from_number, session)
         else:
             reply = f"Try searching directly: *tractor*, *harvester*, *pump*"
 
@@ -75,7 +74,7 @@ def handle_whatsapp_message(from_number, body, media_url=None):
         if suggested:
             results = search_equipment(suggested)
             session['last_results'] = results['data']
-            user_sessions[from_number] = session
+            session_store.set(from_number, session)
             reply = results['message']
         else:
             reply = build_help_menu()
@@ -133,7 +132,7 @@ def search_equipment(equipment_type):
 
         if not data:
             return {
-                'message': f"😔 No *{equipment_type}* available right now.\n\nVisit: agrorent-r3i4.onrender.com",
+                'message': f"😔 No *{equipment_type}* available right now.\n\nVisit: {BASE_URL}",
                 'data': []
             }
 
@@ -164,7 +163,7 @@ def build_listing_detail(item, number):
         f"🚚 Transport: {item['transport_included']}\n"
         f"👤 Owner: {item['owner_name']}\n"
         f"📞 Contact: {item['phone']}\n\n"
-        f"🔗 Book online: agrorent-r3i4.onrender.com\n\n"
+        f"🔗 Book online: {BASE_URL}\n\n"
         f"Type *help* to search more equipment."
     )
 
@@ -198,7 +197,7 @@ def handle_owner_cancel(from_number, rental_id):
             return '❌ You are not authorized to cancel this booking.'
 
         created_at = _parse_sqlite_datetime(rental['created_at'])
-        if datetime.now() - created_at > timedelta(hours=2):
+        if datetime.now(timezone.utc) - created_at > timedelta(hours=2):
             conn.close()
             return (
                 '❌ Cancellation window expired.\n'

@@ -1,4 +1,5 @@
 import sys
+from werkzeug.security import generate_password_hash
 
 from backend.database import get_db, init_db
 
@@ -18,6 +19,19 @@ def seed_demo_data():
             pass
     conn = get_db()
 
+    # Upgrade any legacy plaintext 'demo123' demo passwords in existing DBs
+    legacy_rows = conn.execute(
+        "SELECT id FROM users WHERE password = 'demo123'"
+    ).fetchall()
+    if legacy_rows:
+        hashed_demo = generate_password_hash('demo123')
+        for row in legacy_rows:
+            conn.execute(
+                "UPDATE users SET password = ? WHERE id = ?",
+                (hashed_demo, row['id']),
+            )
+        conn.commit()
+
     # Check if data already exists
     count = conn.execute('SELECT COUNT(*) FROM listings').fetchone()[0]
     if count > 0:
@@ -27,15 +41,17 @@ def seed_demo_data():
 
     print("🌱 Seeding demo data...")
 
-    # Create demo owner user
+    demo_pw = generate_password_hash('demo123')
+
+    # Create demo owner/admin users with hashed passwords
     conn.execute('''
         INSERT OR IGNORE INTO users
-        (id, name, email, phone, password)
+        (id, name, email, phone, password, role)
         VALUES
-        (1, 'Parth Mahadik', 'parth@agrorent.com', '9930235462', 'demo123'),
-        (2, 'Arnav Shelke', 'arnav@agrorent.com', '9876543210', 'demo123'),
-        (3, 'Ghanshyam Das', 'ghanshyam@agrorent.com', '9823456789', 'demo123')
-    ''')
+        (1, 'Parth Mahadik', 'parth@agrorent.com', '9930235462', ?, 'admin'),
+        (2, 'Arnav Shelke', 'arnav@agrorent.com', '9876543210', ?, 'owner'),
+        (3, 'Ghanshyam Das', 'ghanshyam@agrorent.com', '9823456789', ?, 'owner')
+    ''', (demo_pw, demo_pw, demo_pw))
 
     # Create demo listings
     conn.execute('''

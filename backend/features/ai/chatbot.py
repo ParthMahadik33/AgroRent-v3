@@ -1,6 +1,6 @@
 from flask import jsonify, request
 import groq
-from backend.config import GROQ_API_KEY
+from backend.config import BASE_URL, GROQ_API_KEY
 
 _client = None
 
@@ -13,7 +13,7 @@ def _get_client():
         _client = groq.Groq(api_key=GROQ_API_KEY)
     return _client
 
-PLATFORM_DATA = """
+PLATFORM_DATA = f"""
 AgroRent Platform Information:
 
 About AgroRent:
@@ -34,12 +34,12 @@ How to Book:
 5. Equipment delivered to your location
 
 Websites links for traversal:
-Renting: https://agrorent-r3i4.onrender.com/renting
-About: https://agrorent-r3i4.onrender.com/about
-Market overview: https://agrorent-r3i4.onrender.com/market
-Listings: https://agrorent-r3i4.onrender.com/listing
-Heatmap: https://agrorent-r3i4.onrender.com/heatmap
-Mechanics: https://agrorent-r3i4.onrender.com/mechanics
+Renting: {BASE_URL}/renting
+About: {BASE_URL}/about
+Market overview: {BASE_URL}/market
+Listings: {BASE_URL}/listing
+Heatmap: {BASE_URL}/heatmap
+Mechanics: {BASE_URL}/mechanics
 
 Contact Information:
 - Phone: +91 9930235462
@@ -70,7 +70,7 @@ Instructions:
 - Use a warm, professional tone suitable for farmers
 - If someone wants to book, guide them through the process
 - If someone wants to rent equipment, guide them through the process and provide links from platform data
-- IMPORTANT: When providing links, include the full URL (e.g., https://agrorent-r3i4.onrender.com/renting) so they become clickable. You can use markdown format [link text](url) or just include the URL directly."""
+- IMPORTANT: When providing links, include the full URL (e.g., {BASE_URL}/renting) so they become clickable. You can use markdown format [link text](url) or just include the URL directly."""
 
 def chat():
     """Handle chat messages from the frontend"""

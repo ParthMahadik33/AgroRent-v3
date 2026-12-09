@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: agrorent-v3
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 2 --threads 4 --bind 0.0.0.0:$PORT
+    disk:
+      name: agrorent-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: FLASK_DEBUG
+        value: "0"
+      - key: DATA_DIR
+        value: /var/data
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: BASE_URL
+        value: https://agrorent-v3.onrender.com
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: agrorent-redis
+          property: connectionString
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GOOGLE_MAPS_API_KEY
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_WHATSAPP_FROM
+        sync: false
+
+  - type: redis
+    name: agrorent-redis
+    plan: free
+    ipAllowList: []

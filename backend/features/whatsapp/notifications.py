@@ -1,6 +1,6 @@
 from twilio.rest import Client
 
-from backend.config import TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_FROM
+from backend.config import BASE_URL, TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_FROM
 
 _twilio_client = None
 
@@ -49,7 +49,7 @@ def notify_owner_new_booking(rental):
         f'⏰ You have *2 hours* to cancel if unavailable.\n'
         f'After 2 hours booking auto-confirms.\n\n'
         f'To cancel reply: *CANCEL {rental["id"]}*\n'
-        f'Or visit: agrorent-r3i4.onrender.com/listdashboard'
+        f'Or visit: {BASE_URL}/listdashboard'
     )
     send_whatsapp(rental['owner_phone'], message)
 
@@ -64,7 +64,7 @@ def notify_farmer_cancelled(rental):
         f'Refund will appear in 5-7 business days.\n\n'
         f"We're sorry for the inconvenience.\n"
         f'Search for other equipment:\n'
-        f'agrorent-r3i4.onrender.com/renting'
+        f'{BASE_URL}/renting'
     )
     send_whatsapp(rental['farmer_phone'], message)
 

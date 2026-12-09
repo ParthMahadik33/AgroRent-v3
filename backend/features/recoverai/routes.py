@@ -8,8 +8,9 @@ import os
 import json
 from functools import wraps
 from flask import Blueprint, render_template, request, jsonify, session, current_app, redirect, url_for
-from backend.config import BASE_DIR
+from backend.config import BASE_DIR, RECOVERAI_ADMIN_EMAILS, RECOVERAI_ALLOWED_ROLES
 from backend.database import (
+    get_db,
     get_recoverai_metrics,
     get_recoverai_cases,
     get_recoverai_case_detail,
@@ -28,17 +29,47 @@ from backend.utils.auth import login_required
 recoverai_bp = Blueprint('recoverai', __name__)
 
 
+def _is_authorized_merchant(user_id) -> bool:
+    """
+    Verify the authenticated user holds an admin/merchant role (or configured admin email).
+    Prevents standard farmer accounts from accessing operator recovery APIs or dashboards.
+    """
+    if not user_id:
+        return False
+    conn = get_db()
+    try:
+        row = conn.execute(
+            'SELECT role, email FROM users WHERE id = ?',
+            (int(user_id),),
+        ).fetchone()
+    finally:
+        conn.close()
+    if not row:
+        return False
+    role = (row['role'] or 'farmer').strip().lower()
+    email = (row['email'] or '').strip().lower()
+    return role in RECOVERAI_ALLOWED_ROLES or email in RECOVERAI_ADMIN_EMAILS
+
+
 def merchant_api_required(f):
     """
-    Ensure API callers are authenticated merchants or running in test environment.
+    Ensure API callers are authenticated merchants/admins or running in test environment.
     """
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        if not session.get('user_id') and not current_app.config.get('TESTING'):
+        if current_app.config.get('TESTING'):
+            return f(*args, **kwargs)
+        user_id = session.get('user_id')
+        if not user_id:
             return jsonify({
                 'success': False,
                 'error': 'Unauthorized. Merchant authentication required to access RecoverAI APIs.'
             }), 401
+        if not _is_authorized_merchant(user_id):
+            return jsonify({
+                'success': False,
+                'error': 'Forbidden. Admin or merchant role required to access RecoverAI APIs.'
+            }), 403
         return f(*args, **kwargs)
     return decorated_function
 
@@ -52,8 +83,15 @@ def dashboard_view():
     """
     Render the RecoverAI Merchant Command Center desktop-first interface.
     """
-    if 'user_id' not in session and not current_app.config.get('TESTING'):
-        return redirect(url_for('signin'))
+    if not current_app.config.get('TESTING'):
+        user_id = session.get('user_id')
+        if not user_id:
+            return redirect(url_for('signin'))
+        if not _is_authorized_merchant(user_id):
+            return jsonify({
+                'success': False,
+                'error': 'Forbidden. Admin or merchant role required to view RecoverAI Command Center.'
+            }), 403
     return render_template('recoverai.html')
 
 

@@ -101,6 +101,7 @@ class Chatbot {
                 headers: {
                     'Content-Type': 'application/json',
                 },
+                credentials: 'same-origin',
                 body: JSON.stringify({ message: message })
             });
             
@@ -111,6 +112,8 @@ class Chatbot {
             
             if (response.ok && data.response) {
                 this.addMessage(data.response, 'bot');
+            } else if (data && data.error) {
+                this.addMessage(data.error, 'bot');
             } else {
                 this.addMessage('Sorry, I encountered an error. Please try again later.', 'bot');
             }

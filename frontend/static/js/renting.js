@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 currency: orderData.currency,
                 name: 'AgroRent',
                 description: `Rental: ${equipmentTitle}`,
-                image: '/static/images/logo.png',
+                image: '/assets/hero%20text.png',
                 order_id: orderData.order_id,
                 modal: {
                     ondismiss: function () {

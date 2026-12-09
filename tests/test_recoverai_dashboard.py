@@ -50,7 +50,10 @@ class TestRecoverAIDashboard(unittest.TestCase):
         conn = get_db()
         cursor = conn.cursor()
         cursor.execute(
-            "INSERT OR IGNORE INTO users (id, name, email, phone, password) VALUES (1, 'Ramesh Patil', 'ramesh@example.com', '+919876543210', 'hashed_pass')"
+            "INSERT OR IGNORE INTO users (id, name, email, phone, password, role) VALUES (1, 'Ramesh Patil', 'ramesh@example.com', '+919876543210', 'hashed_pass', 'merchant')"
+        )
+        cursor.execute(
+            "INSERT OR IGNORE INTO users (id, name, email, phone, password, role) VALUES (2, 'Kisan Farmer', 'farmer@example.com', '+919800000001', 'hashed_pass', 'farmer')"
         )
         cursor.execute("""
             INSERT OR IGNORE INTO listings (
@@ -270,10 +273,20 @@ class TestRecoverAIDashboard(unittest.TestCase):
         self.assertFalse(data['success'])
         self.assertIn('Unauthorized', data['error'])
 
+        # Farmer role without admin/merchant privileges should receive 403 Forbidden
+        with self.client.session_transaction() as sess:
+            sess['user_id'] = 2
+            sess['user_name'] = 'Kisan Farmer'
+            sess['user_role'] = 'farmer'
+
+        res_farmer = self.client.get('/api/recoverai/metrics')
+        self.assertEqual(res_farmer.status_code, 403)
+
         # With merchant session user_id, it succeeds
         with self.client.session_transaction() as sess:
             sess['user_id'] = 1
             sess['user_name'] = 'Ramesh'
+            sess['user_role'] = 'merchant'
 
         res_auth = self.client.get('/api/recoverai/metrics')
         self.assertEqual(res_auth.status_code, 200)

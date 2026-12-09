@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template
+from backend.config import GOOGLE_MAPS_API_KEY
 from backend.utils.auth import login_required
 
 bp = Blueprint('dashboard', __name__)
@@ -24,4 +25,4 @@ def renting():
 @bp.route('/heatmap')
 def heatmap():
     """Heatmap visualization page"""
-    return render_template('heatmap.html')
+    return render_template('heatmap.html', google_maps_api_key=GOOGLE_MAPS_API_KEY)

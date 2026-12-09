@@ -11,6 +11,8 @@ from backend.database import (
     PaymentAttemptStatus,
     RecoveryStatus,
     create_payment_attempt,
+    get_recovery_payment_link_by_link_id,
+    update_recovery_payment_link_status,
     record_webhook_event,
     get_webhook_event_by_event_id,
     mark_webhook_event_processed,
@@ -32,10 +34,20 @@ def _get_razorpay_client():
 
 
 def _parse_sqlite_datetime(val):
-    s = str(val)
+    """Parse SQLite CURRENT_TIMESTAMP (stored as UTC) into a timezone-aware UTC datetime."""
+    if isinstance(val, datetime):
+        return val if val.tzinfo is not None else val.replace(tzinfo=timezone.utc)
+    s = str(val).strip()
+    if s.endswith('Z'):
+        s = s[:-1] + '+00:00'
+    try:
+        dt = datetime.fromisoformat(s)
+        return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
+    except ValueError:
+        pass
     for fmt in ('%Y-%m-%d %H:%M:%S.%f', '%Y-%m-%d %H:%M:%S'):
         try:
-            return datetime.strptime(s, fmt)
+            return datetime.strptime(s, fmt).replace(tzinfo=timezone.utc)
         except ValueError:
             continue
     raise ValueError(f'Unparseable datetime: {val!r}')
@@ -463,6 +475,7 @@ def extract_webhook_event_details(data: dict) -> dict:
     payload = data.get('payload', {})
     payment_entity = payload.get('payment', {}).get('entity', {})
     order_entity = payload.get('order', {}).get('entity', {})
+    payment_link_entity = payload.get('payment_link', {}).get('entity', {})
 
     payment_id = payment_entity.get('id') or data.get('razorpay_payment_id') or data.get('payment_id')
     order_id = (
@@ -471,18 +484,32 @@ def extract_webhook_event_details(data: dict) -> dict:
         or data.get('razorpay_order_id')
         or data.get('order_id')
     )
+    payment_link_id = (
+        payment_link_entity.get('id')
+        or data.get('razorpay_payment_link_id')
+        or data.get('payment_link_id')
+    )
 
-    notes = payment_entity.get('notes', {}) or order_entity.get('notes', {})
+    notes = (
+        payment_entity.get('notes')
+        or order_entity.get('notes')
+        or payment_link_entity.get('notes')
+        or {}
+    )
     rental_id = notes.get('rental_id')
+    attempt_id_hint = notes.get('attempt_id')
 
     return {
         'event_id': event_id,
         'event_type': event_type,
         'payment_id': payment_id,
         'order_id': order_id,
+        'payment_link_id': payment_link_id,
         'rental_id': rental_id,
+        'attempt_id_hint': attempt_id_hint,
         'payment_entity': payment_entity,
         'order_entity': order_entity,
+        'payment_link_entity': payment_link_entity,
     }
 
 
@@ -577,6 +604,8 @@ def razorpay_webhook():
     event_type = details['event_type']
     payment_id = details['payment_id']
     order_id = details['order_id']
+    payment_link_id = details['payment_link_id']
+    attempt_id_hint = details['attempt_id_hint']
     payment_entity = details['payment_entity']
 
     conn = get_db()
@@ -608,6 +637,8 @@ def razorpay_webhook():
         # 3. Match payment attempt in order of preference:
         #    a) razorpay_payment_id
         #    b) razorpay_order_id
+        #    c) recovery_payment_links.razorpay_payment_link_id (for payment_link.paid)
+        #    d) explicit attempt_id in payment_link notes
         attempt = None
         if payment_id:
             attempt = conn.execute(
@@ -621,11 +652,28 @@ def razorpay_webhook():
                 (str(order_id),)
             ).fetchone()
 
+        if not attempt and payment_link_id:
+            link_row = get_recovery_payment_link_by_link_id(str(payment_link_id), conn=conn)
+            if link_row:
+                attempt = conn.execute(
+                    'SELECT * FROM payment_attempts WHERE id = ?',
+                    (int(link_row['attempt_id']),)
+                ).fetchone()
+
+        if not attempt and attempt_id_hint:
+            try:
+                attempt = conn.execute(
+                    'SELECT * FROM payment_attempts WHERE id = ?',
+                    (int(attempt_id_hint),)
+                ).fetchone()
+            except (TypeError, ValueError):
+                attempt = None
+
         now_str = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
 
         # 4. Handle unmatched event safely
         if not attempt:
-            print(f"RecoverAI Webhook: unmapped order {order_id} / payment {payment_id} for event {event_type}")
+            print(f"RecoverAI Webhook: unmapped order {order_id} / payment {payment_id} / link {payment_link_id} for event {event_type}")
             if webhook_row_id:
                 mark_webhook_event_processed(webhook_row_id, processing_status='UNMATCHED', conn=conn)
             conn.commit()
@@ -641,7 +689,7 @@ def razorpay_webhook():
         rental_id = attempt['rental_id']
 
         # 5. State Reconciliation Rules
-        if event_type in ('payment.captured', 'order.paid'):
+        if event_type in ('payment.captured', 'order.paid', 'payment_link.paid'):
             # Terminal success state: Transition to PAID / RECOVERED
             conn.execute(
                 '''
@@ -662,6 +710,8 @@ def razorpay_webhook():
                     attempt_id,
                 )
             )
+            if payment_link_id:
+                update_recovery_payment_link_status(str(payment_link_id), 'PAID', conn=conn)
             conn.commit()
 
             # Activate rental idempotently (suppresses duplicate notifications)
@@ -738,7 +788,7 @@ def razorpay_webhook():
             'success': True,
             'event_type': event_type,
             'attempt_id': attempt_id,
-            'status': PaymentAttemptStatus.PAID if event_type in ('payment.captured', 'order.paid') else current_status,
+            'status': PaymentAttemptStatus.PAID if event_type in ('payment.captured', 'order.paid', 'payment_link.paid') else current_status,
         }), 200
 
     except Exception as e:
@@ -783,7 +833,7 @@ def cancel_booking(rental_id):
             return jsonify({'success': False, 'error': 'Unauthorized'}), 403
 
         created_at = _parse_sqlite_datetime(rental['created_at'])
-        if datetime.now() - created_at > timedelta(hours=2):
+        if datetime.now(timezone.utc) - created_at > timedelta(hours=2):
             conn.close()
             return jsonify({'success': False, 'error': 'Cancellation window expired (2 hours)'}), 400
 

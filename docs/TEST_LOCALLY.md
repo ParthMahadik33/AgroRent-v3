@@ -30,23 +30,23 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Step 2: Set API Key (Optional)
+## Step 2: Set API Keys
 
-The API key is already hardcoded in `app.py`, so it should work out of the box. However, if you want to use an environment variable instead:
+Add your keys to `.env` (see `.env.example` for the list of supported variable names), or export them in your shell:
 
 **Windows (PowerShell):**
 ```powershell
-$env:GEMINI_API_KEY="AIzaSyDHpTcJAYkrxQWh6bY0kvhYzuhsQDUCtf4"
+$env:GEMINI_API_KEY="<your-gemini-api-key>"
 ```
 
 **Windows (CMD):**
 ```cmd
-set GEMINI_API_KEY=AIzaSyDHpTcJAYkrxQWh6bY0kvhYzuhsQDUCtf4
+set GEMINI_API_KEY=<your-gemini-api-key>
 ```
 
 **Linux/Mac:**
 ```bash
-export GEMINI_API_KEY="AIzaSyDHpTcJAYkrxQWh6bY0kvhYzuhsQDUCtf4"
+export GEMINI_API_KEY="<your-gemini-api-key>"
 ```
 
 ## Step 3: Run the Application

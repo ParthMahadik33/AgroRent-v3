@@ -148,10 +148,8 @@
         let totalLocations = 0;
 
         // --- AUTH & CONFIG ---
-        // IMPORTANT: REPLACE 'YOUR_GOOGLE_MAPS_API_KEY' WITH YOUR ACTUAL KEY.
-        // The user requested the key be written directly here.
-        // Since no key was provided in the context, a placeholder is used.
-        const API_KEY = 'AIzaSyB57wCwFYE87gI3d_bImoog5D3qnkoU7Ic';
+        // Injected from server-side GOOGLE_MAPS_API_KEY environment variable.
+        const API_KEY = {{ (google_maps_api_key or '') | tojson }};
 
         // --- MAP INITIALIZATION ---
         function initMap() {
@@ -282,12 +280,20 @@
 
         // --- SCRIPT LOADING ---
         function loadGoogleMaps() {
+            if (!API_KEY) {
+                const statusPanel = document.getElementById('status-panel');
+                const statusText = document.getElementById('status-text');
+                statusPanel.style.display = 'block';
+                statusText.innerText = 'Google Maps API key is not configured (set GOOGLE_MAPS_API_KEY in .env).';
+                statusText.style.color = '#c0392b';
+                return;
+            }
             const script = document.createElement('script');
             script.src = `https://maps.googleapis.com/maps/api/js?key=${API_KEY}&libraries=visualization&callback=initMap`;
             script.async = true;
             script.defer = true;
             script.onerror = function () {
-                alert("Failed to load Google Maps API. Please check your API Key in heatmap.html.");
+                alert("Failed to load Google Maps API. Please check your GOOGLE_MAPS_API_KEY environment variable.");
             };
             document.head.appendChild(script);
         }

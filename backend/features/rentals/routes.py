@@ -5,6 +5,7 @@ from flask import Blueprint, jsonify, request, send_file, session
 from backend.config import CONTRACTS_DIR
 from backend.database import get_db
 from backend.utils.auth import login_required
+from backend.utils.rate_limit import rate_limiter
 from backend.features.listings.routes import check_date_conflict
 from backend.features.ai.chatbot import chat
 from backend.features.ai.condition_check import analyze_machine_condition
@@ -749,9 +750,33 @@ def preview_contract_data(rental_id):
 
 @bp.route('/chat', methods=['POST'])
 def chat_route():
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({
+            'status': 'error',
+            'error': 'Please sign in to use the AgroRent assistant.',
+        }), 401
+    allowed, retry_after = rate_limiter.allow(f"chat:{user_id}", limit=20, window_seconds=60)
+    if not allowed:
+        resp = jsonify({
+            'status': 'error',
+            'error': f'Too many chat requests. Please try again in {retry_after} seconds.',
+        })
+        resp.status_code = 429
+        resp.headers['Retry-After'] = str(retry_after)
+        return resp
     return chat()
 
 @bp.route('/api/analyze-condition/<int:listing_id>', methods=['POST'])
 @login_required
 def analyze_machine_condition_route(listing_id):
+    user_id = session['user_id']
+    allowed, retry_after = rate_limiter.allow(f"condition:{user_id}", limit=10, window_seconds=60)
+    if not allowed:
+        resp = jsonify({
+            'error': f'Too many condition analysis requests. Please try again in {retry_after} seconds.',
+        })
+        resp.status_code = 429
+        resp.headers['Retry-After'] = str(retry_after)
+        return resp
     return analyze_machine_condition(listing_id)
